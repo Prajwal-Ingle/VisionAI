@@ -108,14 +108,14 @@ export function VehicleHealthPanel() {
 
           {/* Recommended Action & Cost */}
           <div
-            className={`rounded-md border p-3 text-xs ${
+            className={`p-3 text-xs ${
               selected.healthStatus === 'RED'
-                ? 'border-[#fca5a5] bg-[#fef2f2] text-[#7f1d1d]'
+                ? 'bg-[#fef2f2] text-[#7f1d1d]'
                 : selected.healthStatus === 'AMBER'
-                  ? 'border-[#fcd34d] bg-[#fffbeb] text-[#78350f]'
+                  ? 'bg-[#fffbeb] text-[#78350f]'
                   : selected.healthStatus === 'GREY'
-                    ? 'border-[#cbd5e1] bg-[#f1f5f9] text-[#334155]'
-                    : 'border-[#a7f3d0] bg-[#ecfdf5] text-[#064e3b]'
+                    ? 'bg-[#f1f5f9] text-[#334155]'
+                    : 'bg-[#ecfdf5] text-[#064e3b]'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -142,7 +142,7 @@ export function VehicleHealthPanel() {
           </div>
         </section>
       ) : (
-        <div className="rounded-md border border-dashed border-[#b8b3a6] bg-[#f7f6f2] p-4 text-sm text-[#3d434d]">
+        <div className="border-b border-[#d0d5dd] bg-[#f6f7f9] p-3.5 text-sm text-[#373e4a]">
           Click any hotspot on the 3D Bajaj Pulsar NS200 — or choose a component below — to inspect wear status, service estimates, and exploded mechanical assemblies.
         </div>
       )}
