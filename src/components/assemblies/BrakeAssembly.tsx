@@ -1,0 +1,480 @@
+import { useMemo, useRef } from 'react';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { Html } from '@react-three/drei';
+import * as THREE from 'three';
+import type { AssemblyPartInfo } from '../../types/component';
+import { HEALTH_STYLE_MAP } from '../ui/HealthBadge';
+
+interface BrakeAssemblyProps {
+  parts: AssemblyPartInfo[];
+  explodeProgress: number;
+  selectedPartId: string | null;
+  hoveredPartId: string | null;
+  showLabels: boolean;
+  onSelectPart: (partId: string) => void;
+  onHoverPart: (partId: string | null) => void;
+}
+
+/** Staged smoothstep mapping so disassembly happens in realistic mechanical order */
+function stageFactor(progress: number, order: number): number {
+  const windows: Record<number, [number, number]> = {
+    1: [0.0, 0.28],
+    2: [0.16, 0.48],
+    3: [0.34, 0.68],
+    4: [0.52, 0.84],
+    5: [0.68, 1.0],
+  };
+  const [start, end] = windows[order] ?? [0, 1];
+  const raw = THREE.MathUtils.clamp((progress - start) / (end - start), 0, 1);
+  return raw * raw * (3 - 2 * raw);
+}
+
+export function BrakeAssembly({
+  parts,
+  explodeProgress,
+  selectedPartId,
+  hoveredPartId,
+  showLabels,
+  onSelectPart,
+  onHoverPart,
+}: BrakeAssemblyProps) {
+  const partRefs = useRef<Record<string, THREE.Group | null>>({});
+
+  const partMap = useMemo(() => {
+    const map = new Map<string, AssemblyPartInfo>();
+    for (const p of parts) map.set(p.id, p);
+    return map;
+  }, [parts]);
+
+  // Smoothly interpolate each part's group position along its staged explode vector
+  useFrame(() => {
+    for (const part of parts) {
+      const grp = partRefs.current[part.id];
+      if (!grp) continue;
+      const t = stageFactor(explodeProgress, part.explodeOrder);
+      grp.position.set(
+        part.explodeVector[0] * t,
+        part.explodeVector[1] * t,
+        part.explodeVector[2] * t
+      );
+    }
+  });
+
+  const bindPart = (id: string) => ({
+    onClick: (e: ThreeEvent<MouseEvent>) => {
+      e.stopPropagation();
+      onSelectPart(id);
+    },
+    onPointerOver: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation();
+      document.body.style.cursor = 'pointer';
+      onHoverPart(id);
+    },
+    onPointerOut: (e: ThreeEvent<PointerEvent>) => {
+      e.stopPropagation();
+      document.body.style.cursor = 'auto';
+      onHoverPart(null);
+    },
+  });
+
+  const getHighlight = (id: string) => {
+    const info = partMap.get(id);
+    const selected = selectedPartId === id;
+    const hovered = hoveredPartId === id;
+    if (selected) return { color: '#22d3ee', intensity: 0.65 };
+    if (hovered) return { color: '#38bdf8', intensity: 0.35 };
+    if (info?.healthStatus === 'RED') return { color: '#ef4444', intensity: 0.38 };
+    if (info?.healthStatus === 'AMBER') return { color: '#f59e0b', intensity: 0.22 };
+    return { color: '#000000', intensity: 0 };
+  };
+
+  const renderLabel = (part: AssemblyPartInfo) => {
+    if (!showLabels && selectedPartId !== part.id && hoveredPartId !== part.id) return null;
+    const style = HEALTH_STYLE_MAP[part.healthStatus];
+    const isSelected = selectedPartId === part.id;
+    return (
+      <Html
+        position={part.labelOffset}
+        center
+        distanceFactor={1.45}
+        zIndexRange={[20, 0]}
+      >
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectPart(part.id);
+          }}
+          className={`flex items-center gap-1.5 rounded border px-2 py-0.5 text-[10px] font-medium whitespace-nowrap shadow-md backdrop-blur-md transition ${
+            isSelected
+              ? 'border-cyan-400 bg-slate-950/95 text-cyan-100 scale-105'
+              : 'border-slate-700/80 bg-slate-950/85 text-slate-200 hover:border-slate-500'
+          }`}
+        >
+          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: style.hex }} />
+          <span>{part.name}</span>
+        </button>
+      </Html>
+    );
+  };
+
+  const rotorSpokes = useMemo(() => Array.from({ length: 6 }, (_, i) => (i / 6) * Math.PI * 2), []);
+  const rotorHoles = useMemo(() => Array.from({ length: 18 }, (_, i) => (i / 18) * Math.PI * 2), []);
+
+  const hubHl = getHighlight('wheel-hub');
+  const axleHl = getHighlight('front-axle');
+  const spacersHl = getHighlight('axle-spacers');
+  const discHl = getHighlight('brake-disc');
+  const bracketHl = getHighlight('caliper-bracket');
+  const caliperHl = getHighlight('brake-caliper');
+  const innerPadHl = getHighlight('inner-brake-pad');
+  const outerPadHl = getHighlight('outer-brake-pad');
+  const boltsHl = getHighlight('mounting-bolts');
+
+  const innerPadInfo = partMap.get('inner-brake-pad');
+  const outerPadInfo = partMap.get('outer-brake-pad');
+  const isPadsReplaced = innerPadInfo?.healthStatus === 'GREEN';
+
+  return (
+    <group name="FrontDiscBrake_Assembly">
+      {/* 1. FRONT WHEEL HUB & BEARING FLANGE */}
+      <group
+        ref={(el) => {
+          partRefs.current['wheel-hub'] = el;
+        }}
+        {...bindPart('wheel-hub')}
+      >
+        {/* Main alloy hub barrel */}
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.05]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.072, 0.082, 0.11, 28]} />
+          <meshStandardMaterial
+            color="#26303d"
+            roughness={0.35}
+            metalness={0.82}
+            emissive={hubHl.color}
+            emissiveIntensity={hubHl.intensity}
+          />
+        </mesh>
+        {/* 6-bolt rotor mounting boss flange */}
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.008]} castShadow>
+          <cylinderGeometry args={[0.088, 0.088, 0.016, 28]} />
+          <meshStandardMaterial
+            color="#334155"
+            roughness={0.3}
+            metalness={0.85}
+            emissive={hubHl.color}
+            emissiveIntensity={hubHl.intensity}
+          />
+        </mesh>
+        {/* Inner wheel spoke stubs for visual context */}
+        {rotorSpokes.map((ang, idx) => (
+          <mesh
+            key={idx}
+            position={[Math.cos(ang) * 0.12, Math.sin(ang) * 0.12, 0.055]}
+            rotation={[0, 0, ang]}
+            castShadow
+          >
+            <boxGeometry args={[0.11, 0.024, 0.025]} />
+            <meshStandardMaterial color="#1e2530" roughness={0.35} metalness={0.8} />
+          </mesh>
+        ))}
+        {/* Sealed ball bearing ring */}
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.014]}>
+          <torusGeometry args={[0.024, 0.008, 12, 24]} />
+          <meshStandardMaterial color="#94a3b8" roughness={0.2} metalness={0.95} />
+        </mesh>
+        {partMap.get('wheel-hub') && renderLabel(partMap.get('wheel-hub')!)}
+      </group>
+
+      {/* 2. FRONT AXLE SHAFT */}
+      <group
+        ref={(el) => {
+          partRefs.current['front-axle'] = el;
+        }}
+        {...bindPart('front-axle')}
+      >
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.01]} castShadow>
+          <cylinderGeometry args={[0.013, 0.013, 0.24, 20]} />
+          <meshStandardMaterial
+            color="#cbd5e1"
+            roughness={0.22}
+            metalness={0.94}
+            emissive={axleHl.color}
+            emissiveIntensity={axleHl.intensity}
+          />
+        </mesh>
+        {/* Hex head collar */}
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.115]} castShadow>
+          <cylinderGeometry args={[0.021, 0.021, 0.018, 6]} />
+          <meshStandardMaterial
+            color="#64748b"
+            roughness={0.3}
+            metalness={0.9}
+            emissive={axleHl.color}
+            emissiveIntensity={axleHl.intensity}
+          />
+        </mesh>
+        {partMap.get('front-axle') && renderLabel(partMap.get('front-axle')!)}
+      </group>
+
+      {/* 3. AXLE SPACERS */}
+      <group
+        ref={(el) => {
+          partRefs.current['axle-spacers'] = el;
+        }}
+        {...bindPart('axle-spacers')}
+      >
+        {/* Left brake-side collar */}
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.045]} castShadow>
+          <cylinderGeometry args={[0.024, 0.028, 0.028, 22]} />
+          <meshStandardMaterial
+            color="#94a3b8"
+            roughness={0.28}
+            metalness={0.88}
+            emissive={spacersHl.color}
+            emissiveIntensity={spacersHl.intensity}
+          />
+        </mesh>
+        {/* Right collar */}
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.11]} castShadow>
+          <cylinderGeometry args={[0.022, 0.022, 0.02, 22]} />
+          <meshStandardMaterial
+            color="#94a3b8"
+            roughness={0.28}
+            metalness={0.88}
+            emissive={spacersHl.color}
+            emissiveIntensity={spacersHl.intensity}
+          />
+        </mesh>
+        {partMap.get('axle-spacers') && renderLabel(partMap.get('axle-spacers')!)}
+      </group>
+
+      {/* 4. 300MM PETAL DISC ROTOR */}
+      <group
+        ref={(el) => {
+          partRefs.current['brake-disc'] = el;
+        }}
+        position={[0, 0, -0.022]}
+        {...bindPart('brake-disc')}
+      >
+        {/* Outer friction ring */}
+        <mesh castShadow receiveShadow>
+          <ringGeometry args={[0.112, 0.168, 48]} />
+          <meshStandardMaterial
+            color="#cbd5e1"
+            roughness={0.26}
+            metalness={0.92}
+            side={THREE.DoubleSide}
+            emissive={discHl.color}
+            emissiveIntensity={discHl.intensity}
+          />
+        </mesh>
+        {/* Thickness edge bevel */}
+        <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.168, 0.168, 0.008, 48, 1, true]} />
+          <meshStandardMaterial
+            color="#94a3b8"
+            roughness={0.3}
+            metalness={0.9}
+            side={THREE.DoubleSide}
+            emissive={discHl.color}
+            emissiveIntensity={discHl.intensity}
+          />
+        </mesh>
+        {/* Inner dark carrier spider */}
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.002]}>
+          <cylinderGeometry args={[0.114, 0.114, 0.006, 24]} />
+          <meshStandardMaterial
+            color="#1e293b"
+            roughness={0.45}
+            metalness={0.78}
+            emissive={discHl.color}
+            emissiveIntensity={discHl.intensity}
+          />
+        </mesh>
+        {/* Drilled cooling vent holes */}
+        {rotorHoles.map((ang, idx) => (
+          <mesh
+            key={idx}
+            position={[Math.cos(ang) * 0.142, Math.sin(ang) * 0.142, -0.001]}
+          >
+            <circleGeometry args={[0.0055, 10]} />
+            <meshBasicMaterial color="#090d14" side={THREE.DoubleSide} />
+          </mesh>
+        ))}
+        {partMap.get('brake-disc') && renderLabel(partMap.get('brake-disc')!)}
+      </group>
+
+      {/* 5. CALIPER MOUNTING BRACKET */}
+      <group
+        ref={(el) => {
+          partRefs.current['caliper-bracket'] = el;
+        }}
+        position={[0.125, 0.075, -0.014]}
+        rotation={[0, 0, -0.58]}
+        {...bindPart('caliper-bracket')}
+      >
+        <mesh castShadow>
+          <boxGeometry args={[0.078, 0.115, 0.022]} />
+          <meshStandardMaterial
+            color="#334155"
+            roughness={0.38}
+            metalness={0.85}
+            emissive={bracketHl.color}
+            emissiveIntensity={bracketHl.intensity}
+          />
+        </mesh>
+        {/* Slide pin shafts */}
+        <mesh position={[-0.025, 0.035, -0.018]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.006, 0.006, 0.028, 12]} />
+          <meshStandardMaterial color="#e2e8f0" roughness={0.2} metalness={0.95} />
+        </mesh>
+        <mesh position={[-0.025, -0.035, -0.018]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.006, 0.006, 0.028, 12]} />
+          <meshStandardMaterial color="#e2e8f0" roughness={0.2} metalness={0.95} />
+        </mesh>
+        {partMap.get('caliper-bracket') && renderLabel(partMap.get('caliper-bracket')!)}
+      </group>
+
+      {/* 6. BYBRE TWIN-PISTON BRAKE CALIPER */}
+      <group
+        ref={(el) => {
+          partRefs.current['brake-caliper'] = el;
+        }}
+        position={[0.118, 0.088, -0.026]}
+        rotation={[0, 0, -0.58]}
+        {...bindPart('brake-caliper')}
+      >
+        {/* Main anodized caliper housing */}
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[0.092, 0.135, 0.062]} />
+          <meshStandardMaterial
+            color="#b45309"
+            roughness={0.32}
+            metalness={0.84}
+            emissive={caliperHl.color}
+            emissiveIntensity={caliperHl.intensity}
+          />
+        </mesh>
+        {/* Twin hydraulic pistons */}
+        {[-0.028, 0.028].map((yPos, idx) => (
+          <mesh key={idx} position={[-0.01, yPos, 0.022]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.016, 0.016, 0.025, 18]} />
+            <meshStandardMaterial color="#cbd5e1" roughness={0.22} metalness={0.92} />
+          </mesh>
+        ))}
+        {/* Bleed nipple */}
+        <mesh position={[0.035, 0.055, -0.018]} rotation={[0, 0, -0.4]}>
+          <cylinderGeometry args={[0.005, 0.006, 0.024, 10]} />
+          <meshStandardMaterial color="#94a3b8" roughness={0.3} metalness={0.9} />
+        </mesh>
+        {partMap.get('brake-caliper') && renderLabel(partMap.get('brake-caliper')!)}
+      </group>
+
+      {/* 7. INNER BRAKE PAD (PISTON SIDE) */}
+      <group
+        ref={(el) => {
+          partRefs.current['inner-brake-pad'] = el;
+        }}
+        position={[0.112, 0.086, -0.008]}
+        rotation={[0, 0, -0.58]}
+        {...bindPart('inner-brake-pad')}
+      >
+        {/* Steel backing plate */}
+        <mesh position={[0, 0, 0.004]} castShadow>
+          <boxGeometry args={[0.056, 0.092, 0.005]} />
+          <meshStandardMaterial color="#475569" roughness={0.45} metalness={0.8} />
+        </mesh>
+        {/* Friction lining (thick & green when replaced, thin & glowing red when worn) */}
+        <mesh position={[0, 0, -0.003]} castShadow>
+          <boxGeometry args={[0.048, 0.082, isPadsReplaced ? 0.009 : 0.004]} />
+          <meshStandardMaterial
+            color={isPadsReplaced ? '#059669' : '#7f1d1d'}
+            roughness={0.75}
+            metalness={0.15}
+            emissive={innerPadHl.color}
+            emissiveIntensity={innerPadHl.intensity}
+          />
+        </mesh>
+        {innerPadInfo && renderLabel(innerPadInfo)}
+      </group>
+
+      {/* 8. OUTER BRAKE PAD (REACTION SIDE) */}
+      <group
+        ref={(el) => {
+          partRefs.current['outer-brake-pad'] = el;
+        }}
+        position={[0.112, 0.086, -0.042]}
+        rotation={[0, 0, -0.58]}
+        {...bindPart('outer-brake-pad')}
+      >
+        {/* Steel backing plate */}
+        <mesh position={[0, 0, -0.004]} castShadow>
+          <boxGeometry args={[0.056, 0.092, 0.005]} />
+          <meshStandardMaterial color="#475569" roughness={0.45} metalness={0.8} />
+        </mesh>
+        {/* Friction lining */}
+        <mesh position={[0, 0, 0.003]} castShadow>
+          <boxGeometry args={[0.048, 0.082, isPadsReplaced ? 0.009 : 0.0035]} />
+          <meshStandardMaterial
+            color={isPadsReplaced ? '#059669' : '#991b1b'}
+            roughness={0.75}
+            metalness={0.15}
+            emissive={outerPadHl.color}
+            emissiveIntensity={outerPadHl.intensity}
+          />
+        </mesh>
+        {outerPadInfo && renderLabel(outerPadInfo)}
+      </group>
+
+      {/* 9. MOUNTING HARDWARE (6 ROTOR BOLTS + 2 CALIPER BOLTS) */}
+      <group
+        ref={(el) => {
+          partRefs.current['mounting-bolts'] = el;
+        }}
+        {...bindPart('mounting-bolts')}
+      >
+        {/* 6 Rotor flange M8 bolts */}
+        {rotorSpokes.map((ang, idx) => (
+          <mesh
+            key={idx}
+            position={[Math.cos(ang) * 0.072, Math.sin(ang) * 0.072, -0.032]}
+            rotation={[Math.PI / 2, 0, 0]}
+            castShadow
+          >
+            <cylinderGeometry args={[0.007, 0.007, 0.022, 6]} />
+            <meshStandardMaterial
+              color="#e2e8f0"
+              roughness={0.25}
+              metalness={0.92}
+              emissive={boltsHl.color}
+              emissiveIntensity={boltsHl.intensity}
+            />
+          </mesh>
+        ))}
+        {/* 2 Caliper bracket M8 mounting bolts */}
+        {[
+          [0.145, 0.125],
+          [0.165, 0.045],
+        ].map(([bx, by], idx) => (
+          <mesh
+            key={idx}
+            position={[bx, by, -0.035]}
+            rotation={[Math.PI / 2, 0, 0]}
+            castShadow
+          >
+            <cylinderGeometry args={[0.0085, 0.0085, 0.032, 6]} />
+            <meshStandardMaterial
+              color="#f8fafc"
+              roughness={0.25}
+              metalness={0.92}
+              emissive={boltsHl.color}
+              emissiveIntensity={boltsHl.intensity}
+            />
+          </mesh>
+        ))}
+        {partMap.get('mounting-bolts') && renderLabel(partMap.get('mounting-bolts')!)}
+      </group>
+    </group>
+  );
+}
