@@ -8,31 +8,42 @@ export interface LoadedAssetResult {
   error?: string;
 }
 
+interface AssetManifest {
+  motorcycleGlb: string | null;
+  frontBrakeGlb: string | null;
+}
+
 const gltfCache = new Map<string, GLTF>();
 const loader = new GLTFLoader();
 
 /**
- * Loads an optional GLB/glTF asset from `public/models/...` with caching,
- * progress reporting, and graceful fallback when external CAD assets are absent.
+ * Checks `public/models/manifest.json` before attempting GLB downloads so missing
+ * optional CAD files never cause 404/aborted network warnings in the console.
  */
 export async function loadOptionalGLTF(
-  path: string,
+  slot: keyof AssetManifest,
   onProgress?: (percent: number) => void
 ): Promise<LoadedAssetResult> {
-  const cached = gltfCache.get(path);
-  if (cached) {
-    onProgress?.(100);
-    return { kind: 'glb', gltf: cached, path };
-  }
-
   try {
-    const headRes = await fetch(path, { method: 'HEAD' });
-    if (!headRes.ok) {
+    const manifestRes = await fetch('/models/manifest.json');
+    if (!manifestRes.ok) {
+      return { kind: 'procedural-fallback', path: slot };
+    }
+    const manifest = (await manifestRes.json()) as AssetManifest;
+    const path = manifest[slot];
+    if (!path) {
+      onProgress?.(100);
       return {
         kind: 'procedural-fallback',
-        path,
-        error: `No external GLB at ${path}; using procedural demonstration geometry.`,
+        path: `/models/${slot}`,
+        error: 'Using procedural demonstration geometry (no external GLB configured).',
       };
+    }
+
+    const cached = gltfCache.get(path);
+    if (cached) {
+      onProgress?.(100);
+      return { kind: 'glb', gltf: cached, path };
     }
 
     const gltf = await new Promise<GLTF>((resolve, reject) => {
@@ -54,7 +65,7 @@ export async function loadOptionalGLTF(
   } catch (err) {
     return {
       kind: 'procedural-fallback',
-      path,
+      path: slot,
       error: err instanceof Error ? err.message : 'GLB unavailable; using procedural fallback.',
     };
   }

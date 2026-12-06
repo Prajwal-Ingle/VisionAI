@@ -23,42 +23,42 @@ export function MaintenanceTimeline() {
     }));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Health Telemetry Chart */}
-      <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-3.5 space-y-2">
+      <section className="space-y-2 border-b border-[#d6d2c7] pb-4">
         <div className="flex items-center justify-between">
-          <h4 className="font-mono text-[11px] font-semibold tracking-wider text-slate-200 uppercase">
+          <h2 className="font-display text-sm font-bold text-[#15181c] uppercase">
             Inspected Component Health (%)
-          </h4>
-          <span className="text-[10px] text-slate-500">Uninspected parts excluded</span>
+          </h2>
+          <span className="text-xs text-[#555d69]">Uninspected excluded</span>
         </div>
-        <div className="h-40 w-full">
+        <div className="h-44 w-full rounded-md bg-[#f7f6f2] p-2">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 6, right: 8, left: -24, bottom: 2 }}>
+            <BarChart data={chartData} margin={{ top: 8, right: 8, left: -24, bottom: 2 }}>
               <XAxis
                 dataKey="name"
-                tick={{ fill: '#94a3b8', fontSize: 9 }}
-                axisLine={{ stroke: '#1e293b' }}
+                tick={{ fill: '#3d434d', fontSize: 11 }}
+                axisLine={{ stroke: '#b8b3a6' }}
                 tickLine={false}
                 interval={0}
                 angle={-22}
                 textAnchor="end"
-                height={38}
+                height={42}
               />
               <YAxis
                 domain={[0, 100]}
-                tick={{ fill: '#64748b', fontSize: 10 }}
+                tick={{ fill: '#555d69', fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
               />
               <Tooltip
-                cursor={{ fill: 'rgba(34,211,238,0.08)' }}
+                cursor={{ fill: 'rgba(29,78,216,0.08)' }}
                 contentStyle={{
-                  backgroundColor: '#0b101b',
-                  border: '1px solid #334155',
+                  backgroundColor: '#ffffff',
+                  border: '1px solid #b8b3a6',
                   borderRadius: '6px',
-                  fontSize: '11px',
-                  color: '#e2e8f0',
+                  fontSize: '12px',
+                  color: '#15181c',
                 }}
               />
               <Bar dataKey="health" radius={[3, 3, 0, 0]}>
@@ -69,109 +69,99 @@ export function MaintenanceTimeline() {
             </BarChart>
           </ResponsiveContainer>
         </div>
-      </div>
+      </section>
 
       {/* Component Maintenance Timeline */}
-      <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-3.5 space-y-2.5">
-        <h4 className="font-mono text-[11px] font-semibold tracking-wider text-slate-200 uppercase">
+      <section className="space-y-2.5 border-b border-[#d6d2c7] pb-4">
+        <h3 className="font-display text-sm font-bold text-[#15181c] uppercase">
           Component Maintenance Timeline
-        </h4>
-        <div className="space-y-2">
+        </h3>
+        <div className="divide-y divide-[#e2e5ea] border-y border-[#e2e5ea] bg-white">
           {timeline.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => selectComponent(item.componentId)}
-              className="w-full rounded border border-slate-800 bg-slate-900/55 p-2.5 text-left text-xs transition hover:border-slate-700"
+              className="w-full p-3 text-left text-xs transition-colors hover:bg-[#f7f6f2]"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-slate-100">{item.componentName}</span>
+                <span className="text-sm font-semibold text-[#15181c]">{item.componentName}</span>
                 <HealthBadge
                   status={item.healthStatus}
                   percentage={item.healthPercentage}
                   compact
                 />
               </div>
-              <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-[11px] text-slate-400">
+              <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-xs text-[#3d434d]">
                 <span>Last Inspected: {item.lastInspection ?? 'None'}</span>
                 <span>Last Replaced: {item.lastReplacement ?? 'Original'}</span>
                 <span>Window: {item.estimatedReplacementWindow}</span>
-                <span className="font-mono text-cyan-300 tabular-nums">
+                <span className="font-mono font-semibold text-[#1d4ed8] tabular-nums">
                   Est. ₹{item.estimatedReplacementCost}
                 </span>
               </div>
-              <p className="mt-1 text-[10px] text-slate-500">
+              <p className="mt-1 text-xs text-[#555d69]">
                 Basis: {DATA_SOURCE_LABELS[item.ruleBasis].label}
               </p>
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* Service History */}
-      <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-3.5 space-y-2.5">
-        <div className="flex items-center gap-1.5">
-          <History className="h-3.5 w-3.5 text-cyan-400" />
-          <h4 className="font-mono text-[11px] font-semibold tracking-wider text-slate-200 uppercase">
-            Service History ({serviceHistory.length})
-          </h4>
-        </div>
+      <section className="space-y-2.5 border-b border-[#d6d2c7] pb-4">
+        <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#15181c] uppercase">
+          <History className="h-4 w-4 text-[#1d4ed8]" />
+          <span>Service History ({serviceHistory.length})</span>
+        </h3>
 
-        <div className="space-y-2">
+        <div className="divide-y divide-[#e2e5ea] border-y border-[#e2e5ea] bg-[#f6f7f9]">
           {serviceHistory.map((srv) => (
-            <div
-              key={srv.id}
-              className="rounded border border-slate-800 bg-slate-900/55 p-2.5 text-xs space-y-1"
-            >
+            <div key={srv.id} className="space-y-1 p-3 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-white">{srv.title}</span>
-                <span className="font-mono text-[11px] text-cyan-300 tabular-nums">
+                <span className="text-sm font-semibold text-[#15181c]">{srv.title}</span>
+                <span className="font-mono text-sm font-bold text-[#1d4ed8] tabular-nums">
                   ₹{srv.totalCost.toLocaleString('en-IN')}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
+              <div className="flex items-center justify-between text-xs text-[#555d69] tabular-nums">
                 <span>
                   {srv.date} · {srv.odometerKm.toLocaleString('en-IN')} km
                 </span>
                 <span>Tech: {srv.performedBy}</span>
               </div>
-              <p className="text-[11px] text-slate-300">{srv.notes}</p>
+              <p className="text-sm text-[#3d434d]">{srv.notes}</p>
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* Reusable Vehicle Assembly Catalogue */}
-      <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-3.5 space-y-2">
-        <div className="flex items-center gap-1.5">
-          <Layers className="h-3.5 w-3.5 text-slate-400" />
-          <h4 className="font-mono text-[11px] font-semibold tracking-wider text-slate-300 uppercase">
-            Compatible Vehicle Library
-          </h4>
-        </div>
-        <div className="space-y-1.5">
+      <section className="space-y-2">
+        <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#15181c] uppercase">
+          <Layers className="h-4 w-4 text-[#555d69]" />
+          <span>Compatible Vehicle Library</span>
+        </h3>
+        <div className="divide-y divide-[#e2e5ea] border-y border-[#e2e5ea] bg-white">
           {VEHICLE_CATALOGUE.map((entry) => (
-            <div
-              key={entry.id}
-              className="rounded border border-slate-800/80 bg-slate-900/40 p-2 text-[11px]"
-            >
+            <div key={entry.id} className="p-3 text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-slate-200">
+                <span className="font-semibold text-[#15181c]">
                   {entry.make} {entry.model} ({entry.modelYears})
                 </span>
                 <span
-                  className={`font-mono text-[9px] uppercase ${
-                    entry.status === 'Active Demo Twin' ? 'text-cyan-300' : 'text-slate-500'
+                  className={`font-mono text-xs font-semibold uppercase ${
+                    entry.status === 'Active Demo Twin' ? 'text-[#1d4ed8]' : 'text-[#555d69]'
                   }`}
                 >
                   {entry.status}
                 </span>
               </div>
-              <p className="mt-0.5 text-slate-400">{entry.notes}</p>
+              <p className="mt-1 text-xs text-[#3d434d]">{entry.notes}</p>
             </div>
           ))}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

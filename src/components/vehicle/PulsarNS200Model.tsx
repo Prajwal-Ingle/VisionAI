@@ -299,9 +299,9 @@ export function PulsarNS200Model({
               <mesh position={[0.02, 0.01, z > 0 ? 0.017 : -0.017]}>
                 <boxGeometry args={[0.22, 0.024, 0.005]} />
                 <meshStandardMaterial
-                  color="#06b6d4"
-                  emissive="#0891b2"
-                  emissiveIntensity={0.4}
+                  color="#1d4ed8"
+                  emissive="#1e3a8a"
+                  emissiveIntensity={0.15}
                   roughness={0.25}
                 />
               </mesh>
@@ -347,7 +347,7 @@ export function PulsarNS200Model({
         ))}
         <mesh position={[-0.24, 0.49, 0]} rotation={[0, 0, -0.55]} castShadow>
           <cylinderGeometry args={[0.035, 0.035, 0.24, 14]} />
-          <meshStandardMaterial color="#0891b2" roughness={0.35} metalness={0.7} />
+          <meshStandardMaterial color="#b91c1c" roughness={0.32} metalness={0.65} />
         </mesh>
 
         {/* Wolf-Eye Headlamp Cowl + Flyscreen + Instrument Cluster */}

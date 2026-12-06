@@ -13,26 +13,24 @@ export function ComponentSelector({
   selectedPartId,
   onSelectPart,
 }: ComponentSelectorProps) {
-  const selectedPart = parts.find((p) => p.id === selectedPartId) ?? parts[6]; // default to inner brake pad if none chosen
+  const selectedPart = parts.find((p) => p.id === selectedPartId) ?? parts[6];
 
   return (
-    <div className="flex h-full flex-col gap-3 overflow-y-auto p-4">
-      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+    <div className="flex h-full flex-col gap-4 overflow-y-auto bg-white p-4">
+      <div className="flex items-center justify-between border-b border-[#d6d2c7] pb-3">
         <div>
-          <p className="font-mono text-[10px] tracking-widest text-cyan-400 uppercase">
-            Mechanical Sub-Assembly
-          </p>
-          <h3 className="font-display text-base font-semibold text-white">
+          <h2 className="font-display text-base font-bold text-[#15181c]">
             Front 300mm Disc Brake Parts
-          </h3>
+          </h2>
+          <p className="text-xs text-[#555d69]">Mechanical Sub-Assembly Breakdown</p>
         </div>
-        <span className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+        <span className="rounded border border-[#d6d2c7] bg-[#f7f6f2] px-2 py-0.5 font-mono text-xs font-medium text-[#3d434d]">
           {parts.length} Parts
         </span>
       </div>
 
-      {/* Part List */}
-      <div className="grid grid-cols-1 gap-1.5">
+      {/* Part List (flat hairline list, no nested cards) */}
+      <div className="divide-y divide-[#e2e5ea] border-y border-[#e2e5ea] bg-[#f6f7f9]">
         {parts.map((part) => {
           const active = selectedPart?.id === part.id;
           return (
@@ -40,15 +38,15 @@ export function ComponentSelector({
               key={part.id}
               type="button"
               onClick={() => onSelectPart(part.id)}
-              className={`flex items-center justify-between rounded-md border px-2.5 py-2 text-left transition ${
+              className={`flex w-full items-center justify-between px-3 py-2 text-left transition-colors ${
                 active
-                  ? 'border-cyan-400/60 bg-cyan-500/12 text-white'
-                  : 'border-slate-800/90 bg-slate-900/50 text-slate-300 hover:border-slate-700 hover:bg-slate-900'
+                  ? 'bg-[#eff4ff] text-[#1e3a8a]'
+                  : 'text-[#15181c] hover:bg-[#eae7e0]/70'
               }`}
             >
               <div className="min-w-0 pr-2">
-                <p className="truncate text-xs font-medium">{part.name}</p>
-                <p className="font-mono text-[10px] text-slate-500">{part.partNumber}</p>
+                <p className="truncate text-xs font-semibold">{part.name}</p>
+                <p className="font-mono text-xs text-[#555d69]">{part.partNumber}</p>
               </div>
               <HealthBadge status={part.healthStatus} percentage={part.healthPercentage} compact />
             </button>
@@ -56,15 +54,17 @@ export function ComponentSelector({
         })}
       </div>
 
-      {/* Selected Part Detailed Info */}
+      {/* Selected Part Detailed Spec Section */}
       {selectedPart && (
-        <div className="mt-1 space-y-3 rounded-lg border border-slate-700/70 bg-slate-950/80 p-3.5">
+        <div className="space-y-3 border-t border-[#d6d2c7] pt-3">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="font-mono text-[10px] tracking-wider text-slate-400 uppercase">
+              <p className="font-mono text-xs text-[#555d69] uppercase">
                 Part #{selectedPart.partNumber}
               </p>
-              <h4 className="text-sm font-semibold text-white">{selectedPart.name}</h4>
+              <h3 className="font-display text-base font-bold text-[#15181c]">
+                {selectedPart.name}
+              </h3>
             </div>
             <HealthBadge
               status={selectedPart.healthStatus}
@@ -72,38 +72,38 @@ export function ComponentSelector({
             />
           </div>
 
-          <p className="text-xs leading-relaxed text-slate-300">{selectedPart.description}</p>
+          <p className="text-sm leading-relaxed text-[#3d434d]">{selectedPart.description}</p>
 
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="rounded border border-slate-800 bg-slate-900/60 p-2">
-              <p className="text-[10px] text-slate-400 uppercase">Material</p>
-              <p className="mt-0.5 font-medium text-slate-200">{selectedPart.material}</p>
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-md bg-[#f7f6f2] p-3 text-xs">
+            <div>
+              <dt className="text-[#555d69] uppercase">Material</dt>
+              <dd className="mt-0.5 font-medium text-[#15181c]">{selectedPart.material}</dd>
             </div>
-            <div className="rounded border border-slate-800 bg-slate-900/60 p-2">
-              <p className="text-[10px] text-slate-400 uppercase">Wear / Spec</p>
-              <p className="mt-0.5 font-mono text-[11px] text-slate-200">{selectedPart.wearSpec}</p>
+            <div>
+              <dt className="text-[#555d69] uppercase">Wear / Spec</dt>
+              <dd className="mt-0.5 font-mono text-[#15181c]">{selectedPart.wearSpec}</dd>
             </div>
-            <div className="rounded border border-slate-800 bg-slate-900/60 p-2">
-              <p className="text-[10px] text-slate-400 uppercase">Est. Remaining Life</p>
-              <p className="mt-0.5 font-medium text-slate-200 tabular-nums">
+            <div>
+              <dt className="text-[#555d69] uppercase">Est. Remaining Life</dt>
+              <dd className="mt-0.5 font-medium text-[#15181c] tabular-nums">
                 {selectedPart.estimatedRemainingLife ?? 'N/A'}
-              </p>
+              </dd>
             </div>
-            <div className="rounded border border-slate-800 bg-slate-900/60 p-2">
-              <p className="text-[10px] text-slate-400 uppercase">Est. Replacement</p>
-              <p className="mt-0.5 font-mono font-semibold text-cyan-300 tabular-nums">
+            <div>
+              <dt className="text-[#555d69] uppercase">Est. Replacement</dt>
+              <dd className="mt-0.5 font-mono font-semibold text-[#1d4ed8] tabular-nums">
                 ₹{selectedPart.replacementCost.toLocaleString('en-IN')}
-              </p>
+              </dd>
             </div>
-          </div>
+          </dl>
 
           <div
-            className={`flex items-start gap-2 rounded border p-2.5 text-xs ${
+            className={`flex items-start gap-2 rounded-md border p-3 text-xs ${
               selectedPart.healthStatus === 'RED'
-                ? 'border-rose-500/40 bg-rose-500/10 text-rose-200'
+                ? 'border-[#fca5a5] bg-[#fef2f2] text-[#7f1d1d]'
                 : selectedPart.healthStatus === 'AMBER'
-                  ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
-                  : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+                  ? 'border-[#fcd34d] bg-[#fffbeb] text-[#78350f]'
+                  : 'border-[#a7f3d0] bg-[#ecfdf5] text-[#064e3b]'
             }`}
           >
             {selectedPart.healthStatus === 'GREEN' ? (
@@ -115,12 +115,12 @@ export function ComponentSelector({
             )}
             <div>
               <p className="font-semibold">Recommended Action</p>
-              <p className="mt-0.5 opacity-90">{selectedPart.recommendedAction}</p>
+              <p className="mt-0.5">{selectedPart.recommendedAction}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
-            <Layers className="h-3 w-3" />
+          <div className="flex items-center gap-1.5 text-xs text-[#555d69]">
+            <Layers className="h-3.5 w-3.5" />
             <span>Illustrative demo assembly data · Procedural Three.js geometry</span>
           </div>
         </div>

@@ -24,60 +24,55 @@ export function WorkOrders() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Assigned Work Order Header */}
-      <div className="rounded-lg border border-slate-700/80 bg-slate-950/85 p-3.5 space-y-2">
+      <section className="space-y-2 border-b border-[#d6d2c7] pb-4">
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-amber-300">{wo.id}</span>
-              <span className="rounded border border-rose-500/40 bg-rose-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-rose-300 uppercase">
+              <span className="font-mono text-xs font-bold text-[#b45309]">{wo.id}</span>
+              <span className="rounded border border-[#fca5a5] bg-[#fef2f2] px-2 py-0.5 font-mono text-xs font-semibold text-[#991b1b] uppercase">
                 {wo.priority} Priority
               </span>
             </div>
-            <h3 className="mt-1 font-display text-sm font-semibold text-white">
+            <h2 className="mt-1 font-display text-base font-bold text-[#15181c]">
               {wo.vehicleLabel} · {wo.registrationNumber}
-            </h3>
-            <p className="text-[11px] text-slate-400">Customer: {wo.customerName}</p>
+            </h2>
+            <p className="text-xs text-[#555d69]">Customer: {wo.customerName}</p>
           </div>
           <span
-            className={`rounded border px-2 py-0.5 font-mono text-[10px] uppercase ${
+            className={`rounded border px-2 py-0.5 font-mono text-xs font-semibold uppercase ${
               wo.status === 'Ready for Delivery'
-                ? 'border-emerald-500/45 bg-emerald-500/15 text-emerald-300'
-                : 'border-amber-500/45 bg-amber-500/15 text-amber-200'
+                ? 'border-[#a7f3d0] bg-[#ecfdf5] text-[#065f46]'
+                : 'border-[#fcd34d] bg-[#fffbeb] text-[#92400e]'
             }`}
           >
             {wo.status}
           </span>
         </div>
 
-        <div className="rounded border border-slate-800 bg-slate-900/60 p-2 text-xs">
-          <span className="font-mono text-[10px] text-slate-400 uppercase">
-            Reported Problem:{' '}
-          </span>
-          <span className="text-slate-200">{wo.reportedProblem}</span>
+        <div className="rounded-md bg-[#f7f6f2] p-2.5 text-xs">
+          <span className="font-semibold text-[#555d69] uppercase">Reported Problem: </span>
+          <span className="text-[#15181c]">{wo.reportedProblem}</span>
         </div>
-      </div>
+      </section>
 
       {/* Customer Approvals Live Sync */}
-      <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-3.5 space-y-2">
-        <h4 className="font-mono text-[11px] font-semibold tracking-wider text-slate-200 uppercase">
+      <section className="space-y-2 border-b border-[#d6d2c7] pb-4">
+        <h3 className="font-display text-sm font-bold text-[#15181c] uppercase">
           Customer Approval Status (Live)
-        </h4>
-        <div className="space-y-1.5">
+        </h3>
+        <div className="divide-y divide-[#e2e5ea] border-y border-[#e2e5ea] bg-white">
           {wo.approvals.map((a) => (
-            <div
-              key={a.id}
-              className="flex items-center justify-between rounded border border-slate-800 bg-slate-900/55 px-2.5 py-2 text-xs"
-            >
-              <span className="truncate pr-2 text-slate-200">{a.title}</span>
+            <div key={a.id} className="flex items-center justify-between px-3 py-2 text-xs">
+              <span className="truncate pr-2 font-medium text-[#15181c]">{a.title}</span>
               <span
-                className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase ${
+                className={`shrink-0 rounded border px-2 py-0.5 font-mono text-xs font-semibold uppercase ${
                   a.status === 'approved'
-                    ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                    ? 'border-[#a7f3d0] bg-[#ecfdf5] text-[#065f46]'
                     : a.status === 'rejected'
-                      ? 'border-rose-500/40 bg-rose-500/15 text-rose-300'
-                      : 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+                      ? 'border-[#fca5a5] bg-[#fef2f2] text-[#991b1b]'
+                      : 'border-[#fcd34d] bg-[#fffbeb] text-[#92400e]'
                 }`}
               >
                 {a.status}
@@ -85,36 +80,33 @@ export function WorkOrders() {
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* Assigned Repair Tasks */}
-      <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-3.5 space-y-2.5">
-        <h4 className="font-mono text-[11px] font-semibold tracking-wider text-slate-200 uppercase">
+      <section className="space-y-2.5 border-b border-[#d6d2c7] pb-4">
+        <h3 className="font-display text-sm font-bold text-[#15181c] uppercase">
           Assigned Tasks ({wo.tasks.length})
-        </h4>
-        <div className="space-y-2">
+        </h3>
+        <div className="divide-y divide-[#e2e5ea] border-y border-[#e2e5ea] bg-white">
           {wo.tasks.map((task) => (
-            <div
-              key={task.id}
-              className="rounded border border-slate-800 bg-slate-900/55 p-2.5 text-xs space-y-2"
-            >
+            <div key={task.id} className="space-y-2 p-3 text-xs">
               <div className="flex items-start justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => selectComponent(task.componentId)}
-                  className="text-left font-medium text-white hover:text-amber-300"
+                  className="text-left text-sm font-semibold text-[#15181c] hover:text-[#b45309]"
                 >
                   {task.title}
                 </button>
                 <span
-                  className={`shrink-0 font-mono text-[10px] uppercase ${
+                  className={`shrink-0 font-mono text-xs font-semibold uppercase ${
                     task.status === 'completed'
-                      ? 'text-emerald-400'
+                      ? 'text-[#047857]'
                       : task.status === 'in_progress'
-                        ? 'text-cyan-300'
+                        ? 'text-[#1d4ed8]'
                         : task.status === 'paused'
-                          ? 'text-amber-300'
-                          : 'text-slate-400'
+                          ? 'text-[#b45309]'
+                          : 'text-[#555d69]'
                   }`}
                 >
                   {task.status.replace('_', ' ')}
@@ -122,11 +114,11 @@ export function WorkOrders() {
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-1.5">
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => updateTaskStatus(wo.id, task.id, 'in_progress')}
-                    className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[10px] text-slate-200 hover:border-cyan-400/50"
+                    className="inline-flex items-center gap-1 rounded border border-[#b8b3a6] bg-[#f7f6f2] px-2 py-1 text-xs font-medium text-[#15181c] hover:border-[#1d4ed8]"
                   >
                     <Play className="h-3 w-3" />
                     <span>Start</span>
@@ -134,7 +126,7 @@ export function WorkOrders() {
                   <button
                     type="button"
                     onClick={() => updateTaskStatus(wo.id, task.id, 'paused')}
-                    className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2 py-1 text-[10px] text-slate-200 hover:border-amber-400/50"
+                    className="inline-flex items-center gap-1 rounded border border-[#b8b3a6] bg-[#f7f6f2] px-2 py-1 text-xs font-medium text-[#15181c] hover:border-[#b45309]"
                   >
                     <Pause className="h-3 w-3" />
                     <span>Pause</span>
@@ -142,7 +134,7 @@ export function WorkOrders() {
                   <button
                     type="button"
                     onClick={() => updateTaskStatus(wo.id, task.id, 'completed')}
-                    className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/15 px-2 py-1 text-[10px] text-emerald-200 hover:bg-emerald-500/25"
+                    className="inline-flex items-center gap-1 rounded border border-[#a7f3d0] bg-[#ecfdf5] px-2 py-1 text-xs font-semibold text-[#065f46] hover:bg-[#d1fae5]"
                   >
                     <CheckCircle2 className="h-3 w-3" />
                     <span>Complete</span>
@@ -150,56 +142,54 @@ export function WorkOrders() {
                 </div>
 
                 {task.partReplaced && (
-                  <span className="font-mono text-[10px] text-emerald-400">Part Replaced</span>
+                  <span className="font-mono text-xs font-semibold text-[#047857]">
+                    Part Replaced
+                  </span>
                 )}
               </div>
             </div>
           ))}
         </div>
 
-        {/* Labour Charges & Parts Used Summary */}
-        <div className="flex items-center justify-between rounded border border-slate-800 bg-slate-900/60 p-2.5 text-xs">
-          <span className="text-slate-300">Workshop Labour Charges (₹)</span>
+        {/* Labour Charges */}
+        <div className="flex items-center justify-between rounded-md bg-[#f7f6f2] p-3 text-xs">
+          <span className="font-medium text-[#3d434d]">Workshop Labour Charges (₹)</span>
           <input
             type="number"
             min={0}
             step={50}
             value={wo.labourCharges}
             onChange={(e) => updateLabourCharges(wo.id, Number(e.target.value))}
-            className="w-24 rounded border border-slate-700 bg-slate-950 px-2 py-1 text-right font-mono text-slate-100 tabular-nums focus:border-amber-400 focus:outline-none"
+            className="w-24 rounded border border-[#b8b3a6] bg-white px-2 py-1 text-right font-mono font-semibold text-[#15181c] tabular-nums"
           />
         </div>
-      </div>
+      </section>
 
       {/* Quality Inspection Checklist */}
-      <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-3.5 space-y-2.5">
+      <section className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <ClipboardCheck className="h-3.5 w-3.5 text-amber-400" />
-            <h4 className="font-mono text-[11px] font-semibold tracking-wider text-slate-200 uppercase">
-              Quality Inspection Checklist
-            </h4>
-          </div>
-          <span className="font-mono text-[11px] text-amber-300 tabular-nums">
+          <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#15181c] uppercase">
+            <ClipboardCheck className="h-4 w-4 text-[#b45309]" />
+            <span>Quality Inspection Checklist</span>
+          </h3>
+          <span className="font-mono text-xs font-semibold text-[#b45309] tabular-nums">
             {qcDoneCount}/{wo.qualityChecklist.length}
           </span>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="divide-y divide-[#e2e5ea] border-y border-[#e2e5ea] bg-white">
           {wo.qualityChecklist.map((qc) => (
             <label
               key={qc.id}
-              className={`flex cursor-pointer items-center gap-2.5 rounded border px-2.5 py-2 text-xs transition ${
-                qc.checked
-                  ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-100'
-                  : 'border-slate-800 bg-slate-900/50 text-slate-300 hover:border-slate-700'
+              className={`flex cursor-pointer items-center gap-2.5 px-3 py-2 text-xs transition ${
+                qc.checked ? 'bg-[#ecfdf5]/70 text-[#064e3b]' : 'text-[#15181c] hover:bg-[#f7f6f2]'
               }`}
             >
               <input
                 type="checkbox"
                 checked={qc.checked}
                 onChange={() => toggleQualityChecklistItem(wo.id, qc.id)}
-                className="accent-emerald-400"
+                className="h-4 w-4 accent-[#047857]"
               />
               <span className="flex-1">{qc.label}</span>
             </label>
@@ -207,8 +197,8 @@ export function WorkOrders() {
         </div>
 
         {qcAlert && (
-          <div className="flex items-start gap-2 rounded border border-rose-500/40 bg-rose-500/10 p-2 text-xs text-rose-200">
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <div className="flex items-start gap-2 rounded border border-[#fca5a5] bg-[#fef2f2] p-2.5 text-xs text-[#7f1d1d]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{qcAlert}</span>
           </div>
         )}
@@ -216,12 +206,12 @@ export function WorkOrders() {
         <button
           type="button"
           onClick={handleFinishJob}
-          className="flex w-full items-center justify-center gap-2 rounded-md border border-amber-400/60 bg-amber-500/20 px-3 py-2 text-xs font-semibold tracking-wider text-amber-100 uppercase transition hover:bg-amber-500/30"
+          className="flex w-full items-center justify-center gap-2 rounded-md border border-[#92400e] bg-[#b45309] px-3 py-2.5 text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-[#92400e]"
         >
-          <ShieldCheck className="h-4 w-4 text-amber-300" />
+          <ShieldCheck className="h-4 w-4" />
           <span>Confirm QC &amp; Mark Ready for Delivery</span>
         </button>
-      </div>
+      </section>
     </div>
   );
 }

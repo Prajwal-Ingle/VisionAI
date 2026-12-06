@@ -1,6 +1,5 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, type MutableRefObject } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
-import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import type { AssemblyPartInfo } from '../../types/component';
 import { HEALTH_STYLE_MAP } from '../ui/HealthBadge';
@@ -10,13 +9,13 @@ interface BrakeAssemblyProps {
   explodeProgress: number;
   selectedPartId: string | null;
   hoveredPartId: string | null;
-  showLabels: boolean;
+  labelRefs: MutableRefObject<Record<string, HTMLButtonElement | null>>;
   onSelectPart: (partId: string) => void;
   onHoverPart: (partId: string | null) => void;
 }
 
 /** Staged smoothstep mapping so disassembly happens in realistic mechanical order */
-function stageFactor(progress: number, order: number): number {
+export function stageFactor(progress: number, order: number): number {
   const windows: Record<number, [number, number]> = {
     1: [0.0, 0.28],
     2: [0.16, 0.48],
@@ -29,16 +28,30 @@ function stageFactor(progress: number, order: number): number {
   return raw * raw * (3 - 2 * raw);
 }
 
+/** Base center offset for each part so projected labels attach directly to moving meshes */
+const PART_BASE_OFFSETS: Record<string, [number, number, number]> = {
+  'wheel-hub': [0, 0, 0.05],
+  'front-axle': [0, 0, -0.05],
+  'axle-spacers': [0, 0, -0.045],
+  'brake-disc': [0, 0, -0.022],
+  'caliper-bracket': [0.125, 0.075, -0.014],
+  'brake-caliper': [0.118, 0.088, -0.026],
+  'inner-brake-pad': [0.112, 0.086, -0.008],
+  'outer-brake-pad': [0.112, 0.086, -0.042],
+  'mounting-bolts': [0.05, 0.05, -0.032],
+};
+
 export function BrakeAssembly({
   parts,
   explodeProgress,
   selectedPartId,
   hoveredPartId,
-  showLabels,
+  labelRefs,
   onSelectPart,
   onHoverPart,
 }: BrakeAssemblyProps) {
   const partRefs = useRef<Record<string, THREE.Group | null>>({});
+  const vec = useMemo(() => new THREE.Vector3(), []);
 
   const partMap = useMemo(() => {
     const map = new Map<string, AssemblyPartInfo>();
@@ -46,17 +59,73 @@ export function BrakeAssembly({
     return map;
   }, [parts]);
 
-  // Smoothly interpolate each part's group position along its staged explode vector
-  useFrame(() => {
+  // Smoothly interpolate each part's 3D group AND project label screen coordinates at 60fps
+  useFrame(({ camera, size }) => {
     for (const part of parts) {
       const grp = partRefs.current[part.id];
-      if (!grp) continue;
       const t = stageFactor(explodeProgress, part.explodeOrder);
-      grp.position.set(
-        part.explodeVector[0] * t,
-        part.explodeVector[1] * t,
-        part.explodeVector[2] * t
+      const dx = part.explodeVector[0] * t;
+      const dy = part.explodeVector[1] * t;
+      const dz = part.explodeVector[2] * t;
+
+      if (grp) {
+        // brake-disc has an initial z=-0.022 offset baked into its mesh wrapper
+        const baseZ = part.id === 'brake-disc' ? -0.022 : 0;
+        const baseX =
+          part.id === 'caliper-bracket'
+            ? 0.125
+            : part.id === 'brake-caliper'
+              ? 0.118
+              : part.id === 'inner-brake-pad' || part.id === 'outer-brake-pad'
+                ? 0.112
+                : 0;
+        const baseY =
+          part.id === 'caliper-bracket'
+            ? 0.075
+            : part.id === 'brake-caliper'
+              ? 0.088
+              : part.id === 'inner-brake-pad' || part.id === 'outer-brake-pad'
+                ? 0.086
+                : 0;
+        const initZ =
+          part.id === 'caliper-bracket'
+            ? -0.014
+            : part.id === 'brake-caliper'
+              ? -0.026
+              : part.id === 'inner-brake-pad'
+                ? -0.008
+                : part.id === 'outer-brake-pad'
+                  ? -0.042
+                  : baseZ;
+
+        grp.position.set(baseX + dx, baseY + dy, initZ + dz);
+      }
+
+      const el = labelRefs.current[part.id];
+      if (!el) continue;
+
+      const anchor = PART_BASE_OFFSETS[part.id] ?? [0, 0, 0];
+      vec.set(
+        anchor[0] + dx + part.labelOffset[0] * 0.65,
+        anchor[1] + dy + part.labelOffset[1] * 0.65,
+        anchor[2] + dz + part.labelOffset[2] * 0.65
       );
+      vec.project(camera);
+
+      if (vec.z > 1 || vec.z < -1) {
+        el.style.opacity = '0';
+        el.style.pointerEvents = 'none';
+        continue;
+      }
+
+      const x = (vec.x * 0.5 + 0.5) * size.width;
+      const y = (-vec.y * 0.5 + 0.5) * size.height;
+
+      // Keep projected labels strictly inside the 3D viewport above the bottom control bar
+      const inBounds = x >= 24 && x <= size.width - 24 && y >= 56 && y <= size.height - 115;
+      el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      el.style.opacity = inBounds ? '1' : '0';
+      el.style.pointerEvents = inBounds ? 'auto' : 'none';
     }
   });
 
@@ -81,41 +150,11 @@ export function BrakeAssembly({
     const info = partMap.get(id);
     const selected = selectedPartId === id;
     const hovered = hoveredPartId === id;
-    if (selected) return { color: '#22d3ee', intensity: 0.65 };
-    if (hovered) return { color: '#38bdf8', intensity: 0.35 };
-    if (info?.healthStatus === 'RED') return { color: '#ef4444', intensity: 0.38 };
-    if (info?.healthStatus === 'AMBER') return { color: '#f59e0b', intensity: 0.22 };
+    if (selected) return { color: '#1d4ed8', intensity: 0.45 };
+    if (hovered) return { color: '#2563eb', intensity: 0.25 };
+    if (info?.healthStatus === 'RED') return { color: '#dc2626', intensity: 0.35 };
+    if (info?.healthStatus === 'AMBER') return { color: '#d97706', intensity: 0.2 };
     return { color: '#000000', intensity: 0 };
-  };
-
-  const renderLabel = (part: AssemblyPartInfo) => {
-    if (!showLabels && selectedPartId !== part.id && hoveredPartId !== part.id) return null;
-    const style = HEALTH_STYLE_MAP[part.healthStatus];
-    const isSelected = selectedPartId === part.id;
-    return (
-      <Html
-        position={part.labelOffset}
-        center
-        distanceFactor={1.45}
-        zIndexRange={[20, 0]}
-      >
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelectPart(part.id);
-          }}
-          className={`flex items-center gap-1.5 rounded border px-2 py-0.5 text-[10px] font-medium whitespace-nowrap shadow-md backdrop-blur-md transition ${
-            isSelected
-              ? 'border-cyan-400 bg-slate-950/95 text-cyan-100 scale-105'
-              : 'border-slate-700/80 bg-slate-950/85 text-slate-200 hover:border-slate-500'
-          }`}
-        >
-          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: style.hex }} />
-          <span>{part.name}</span>
-        </button>
-      </Html>
-    );
   };
 
   const rotorSpokes = useMemo(() => Array.from({ length: 6 }, (_, i) => (i / 6) * Math.PI * 2), []);
@@ -132,7 +171,6 @@ export function BrakeAssembly({
   const boltsHl = getHighlight('mounting-bolts');
 
   const innerPadInfo = partMap.get('inner-brake-pad');
-  const outerPadInfo = partMap.get('outer-brake-pad');
   const isPadsReplaced = innerPadInfo?.healthStatus === 'GREEN';
 
   return (
@@ -144,7 +182,6 @@ export function BrakeAssembly({
         }}
         {...bindPart('wheel-hub')}
       >
-        {/* Main alloy hub barrel */}
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.05]} castShadow receiveShadow>
           <cylinderGeometry args={[0.072, 0.082, 0.11, 28]} />
           <meshStandardMaterial
@@ -155,7 +192,6 @@ export function BrakeAssembly({
             emissiveIntensity={hubHl.intensity}
           />
         </mesh>
-        {/* 6-bolt rotor mounting boss flange */}
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.008]} castShadow>
           <cylinderGeometry args={[0.088, 0.088, 0.016, 28]} />
           <meshStandardMaterial
@@ -166,7 +202,6 @@ export function BrakeAssembly({
             emissiveIntensity={hubHl.intensity}
           />
         </mesh>
-        {/* Inner wheel spoke stubs for visual context */}
         {rotorSpokes.map((ang, idx) => (
           <mesh
             key={idx}
@@ -178,12 +213,10 @@ export function BrakeAssembly({
             <meshStandardMaterial color="#1e2530" roughness={0.35} metalness={0.8} />
           </mesh>
         ))}
-        {/* Sealed ball bearing ring */}
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.014]}>
           <torusGeometry args={[0.024, 0.008, 12, 24]} />
           <meshStandardMaterial color="#94a3b8" roughness={0.2} metalness={0.95} />
         </mesh>
-        {partMap.get('wheel-hub') && renderLabel(partMap.get('wheel-hub')!)}
       </group>
 
       {/* 2. FRONT AXLE SHAFT */}
@@ -203,7 +236,6 @@ export function BrakeAssembly({
             emissiveIntensity={axleHl.intensity}
           />
         </mesh>
-        {/* Hex head collar */}
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.115]} castShadow>
           <cylinderGeometry args={[0.021, 0.021, 0.018, 6]} />
           <meshStandardMaterial
@@ -214,7 +246,6 @@ export function BrakeAssembly({
             emissiveIntensity={axleHl.intensity}
           />
         </mesh>
-        {partMap.get('front-axle') && renderLabel(partMap.get('front-axle')!)}
       </group>
 
       {/* 3. AXLE SPACERS */}
@@ -224,7 +255,6 @@ export function BrakeAssembly({
         }}
         {...bindPart('axle-spacers')}
       >
-        {/* Left brake-side collar */}
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.045]} castShadow>
           <cylinderGeometry args={[0.024, 0.028, 0.028, 22]} />
           <meshStandardMaterial
@@ -235,7 +265,6 @@ export function BrakeAssembly({
             emissiveIntensity={spacersHl.intensity}
           />
         </mesh>
-        {/* Right collar */}
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.11]} castShadow>
           <cylinderGeometry args={[0.022, 0.022, 0.02, 22]} />
           <meshStandardMaterial
@@ -246,7 +275,6 @@ export function BrakeAssembly({
             emissiveIntensity={spacersHl.intensity}
           />
         </mesh>
-        {partMap.get('axle-spacers') && renderLabel(partMap.get('axle-spacers')!)}
       </group>
 
       {/* 4. 300MM PETAL DISC ROTOR */}
@@ -257,7 +285,6 @@ export function BrakeAssembly({
         position={[0, 0, -0.022]}
         {...bindPart('brake-disc')}
       >
-        {/* Outer friction ring */}
         <mesh castShadow receiveShadow>
           <ringGeometry args={[0.112, 0.168, 48]} />
           <meshStandardMaterial
@@ -269,7 +296,6 @@ export function BrakeAssembly({
             emissiveIntensity={discHl.intensity}
           />
         </mesh>
-        {/* Thickness edge bevel */}
         <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
           <cylinderGeometry args={[0.168, 0.168, 0.008, 48, 1, true]} />
           <meshStandardMaterial
@@ -281,7 +307,6 @@ export function BrakeAssembly({
             emissiveIntensity={discHl.intensity}
           />
         </mesh>
-        {/* Inner dark carrier spider */}
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.002]}>
           <cylinderGeometry args={[0.114, 0.114, 0.006, 24]} />
           <meshStandardMaterial
@@ -292,17 +317,12 @@ export function BrakeAssembly({
             emissiveIntensity={discHl.intensity}
           />
         </mesh>
-        {/* Drilled cooling vent holes */}
         {rotorHoles.map((ang, idx) => (
-          <mesh
-            key={idx}
-            position={[Math.cos(ang) * 0.142, Math.sin(ang) * 0.142, -0.001]}
-          >
+          <mesh key={idx} position={[Math.cos(ang) * 0.142, Math.sin(ang) * 0.142, -0.001]}>
             <circleGeometry args={[0.0055, 10]} />
             <meshBasicMaterial color="#090d14" side={THREE.DoubleSide} />
           </mesh>
         ))}
-        {partMap.get('brake-disc') && renderLabel(partMap.get('brake-disc')!)}
       </group>
 
       {/* 5. CALIPER MOUNTING BRACKET */}
@@ -324,7 +344,6 @@ export function BrakeAssembly({
             emissiveIntensity={bracketHl.intensity}
           />
         </mesh>
-        {/* Slide pin shafts */}
         <mesh position={[-0.025, 0.035, -0.018]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.006, 0.006, 0.028, 12]} />
           <meshStandardMaterial color="#e2e8f0" roughness={0.2} metalness={0.95} />
@@ -333,7 +352,6 @@ export function BrakeAssembly({
           <cylinderGeometry args={[0.006, 0.006, 0.028, 12]} />
           <meshStandardMaterial color="#e2e8f0" roughness={0.2} metalness={0.95} />
         </mesh>
-        {partMap.get('caliper-bracket') && renderLabel(partMap.get('caliper-bracket')!)}
       </group>
 
       {/* 6. BYBRE TWIN-PISTON BRAKE CALIPER */}
@@ -345,7 +363,6 @@ export function BrakeAssembly({
         rotation={[0, 0, -0.58]}
         {...bindPart('brake-caliper')}
       >
-        {/* Main anodized caliper housing */}
         <mesh castShadow receiveShadow>
           <boxGeometry args={[0.092, 0.135, 0.062]} />
           <meshStandardMaterial
@@ -356,19 +373,16 @@ export function BrakeAssembly({
             emissiveIntensity={caliperHl.intensity}
           />
         </mesh>
-        {/* Twin hydraulic pistons */}
         {[-0.028, 0.028].map((yPos, idx) => (
           <mesh key={idx} position={[-0.01, yPos, 0.022]} rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.016, 0.016, 0.025, 18]} />
             <meshStandardMaterial color="#cbd5e1" roughness={0.22} metalness={0.92} />
           </mesh>
         ))}
-        {/* Bleed nipple */}
         <mesh position={[0.035, 0.055, -0.018]} rotation={[0, 0, -0.4]}>
           <cylinderGeometry args={[0.005, 0.006, 0.024, 10]} />
           <meshStandardMaterial color="#94a3b8" roughness={0.3} metalness={0.9} />
         </mesh>
-        {partMap.get('brake-caliper') && renderLabel(partMap.get('brake-caliper')!)}
       </group>
 
       {/* 7. INNER BRAKE PAD (PISTON SIDE) */}
@@ -380,12 +394,10 @@ export function BrakeAssembly({
         rotation={[0, 0, -0.58]}
         {...bindPart('inner-brake-pad')}
       >
-        {/* Steel backing plate */}
         <mesh position={[0, 0, 0.004]} castShadow>
           <boxGeometry args={[0.056, 0.092, 0.005]} />
           <meshStandardMaterial color="#475569" roughness={0.45} metalness={0.8} />
         </mesh>
-        {/* Friction lining (thick & green when replaced, thin & glowing red when worn) */}
         <mesh position={[0, 0, -0.003]} castShadow>
           <boxGeometry args={[0.048, 0.082, isPadsReplaced ? 0.009 : 0.004]} />
           <meshStandardMaterial
@@ -396,7 +408,6 @@ export function BrakeAssembly({
             emissiveIntensity={innerPadHl.intensity}
           />
         </mesh>
-        {innerPadInfo && renderLabel(innerPadInfo)}
       </group>
 
       {/* 8. OUTER BRAKE PAD (REACTION SIDE) */}
@@ -408,12 +419,10 @@ export function BrakeAssembly({
         rotation={[0, 0, -0.58]}
         {...bindPart('outer-brake-pad')}
       >
-        {/* Steel backing plate */}
         <mesh position={[0, 0, -0.004]} castShadow>
           <boxGeometry args={[0.056, 0.092, 0.005]} />
           <meshStandardMaterial color="#475569" roughness={0.45} metalness={0.8} />
         </mesh>
-        {/* Friction lining */}
         <mesh position={[0, 0, 0.003]} castShadow>
           <boxGeometry args={[0.048, 0.082, isPadsReplaced ? 0.009 : 0.0035]} />
           <meshStandardMaterial
@@ -424,7 +433,6 @@ export function BrakeAssembly({
             emissiveIntensity={outerPadHl.intensity}
           />
         </mesh>
-        {outerPadInfo && renderLabel(outerPadInfo)}
       </group>
 
       {/* 9. MOUNTING HARDWARE (6 ROTOR BOLTS + 2 CALIPER BOLTS) */}
@@ -434,7 +442,6 @@ export function BrakeAssembly({
         }}
         {...bindPart('mounting-bolts')}
       >
-        {/* 6 Rotor flange M8 bolts */}
         {rotorSpokes.map((ang, idx) => (
           <mesh
             key={idx}
@@ -452,17 +459,11 @@ export function BrakeAssembly({
             />
           </mesh>
         ))}
-        {/* 2 Caliper bracket M8 mounting bolts */}
         {[
           [0.145, 0.125],
           [0.165, 0.045],
         ].map(([bx, by], idx) => (
-          <mesh
-            key={idx}
-            position={[bx, by, -0.035]}
-            rotation={[Math.PI / 2, 0, 0]}
-            castShadow
-          >
+          <mesh key={idx} position={[bx, by, -0.035]} rotation={[Math.PI / 2, 0, 0]} castShadow>
             <cylinderGeometry args={[0.0085, 0.0085, 0.032, 6]} />
             <meshStandardMaterial
               color="#f8fafc"
@@ -473,8 +474,62 @@ export function BrakeAssembly({
             />
           </mesh>
         ))}
-        {partMap.get('mounting-bolts') && renderLabel(partMap.get('mounting-bolts')!)}
       </group>
     </group>
+  );
+}
+
+interface BrakeLabelsOverlayProps {
+  parts: AssemblyPartInfo[];
+  selectedPartId: string | null;
+  hoveredPartId: string | null;
+  showLabels: boolean;
+  labelRefs: MutableRefObject<Record<string, HTMLButtonElement | null>>;
+  onSelectPart: (partId: string) => void;
+  onHoverPart: (partId: string | null) => void;
+}
+
+export function BrakeLabelsOverlay({
+  parts,
+  selectedPartId,
+  hoveredPartId,
+  showLabels,
+  labelRefs,
+  onSelectPart,
+  onHoverPart,
+}: BrakeLabelsOverlayProps) {
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+      {parts.map((part) => {
+        const style = HEALTH_STYLE_MAP[part.healthStatus];
+        const isSelected = selectedPartId === part.id;
+        const isHovered = hoveredPartId === part.id;
+        const visible = showLabels || isSelected || isHovered;
+
+        return (
+          <button
+            key={part.id}
+            ref={(el) => {
+              labelRefs.current[part.id] = el;
+            }}
+            type="button"
+            onClick={() => onSelectPart(part.id)}
+            onMouseEnter={() => onHoverPart(part.id)}
+            onMouseLeave={() => onHoverPart(null)}
+            style={{ left: 0, top: 0, opacity: 0 }}
+            className={`absolute flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-medium whitespace-nowrap shadow-sm transition-colors will-change-transform ${
+              !visible ? 'hidden' : ''
+            } ${
+              isSelected
+                ? 'border-[#15181c] bg-[#15181c] text-white'
+                : 'border-[#b8b3a6] bg-white/95 text-[#15181c] hover:border-[#15181c]'
+            }`}
+          >
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: style.hex }} />
+            <span>{part.name}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 }

@@ -70,13 +70,13 @@ export function InspectionPanel() {
   const componentInspections = inspections.filter((i) => i.componentId === activeComp.id);
 
   return (
-    <div className="space-y-3 rounded-lg border border-slate-700/80 bg-slate-950/85 p-3.5">
+    <section className="space-y-3 border-b border-[#d6d2c7] pb-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <p className="font-mono text-[10px] tracking-widest text-amber-400 uppercase">
+          <p className="font-mono text-xs font-semibold text-[#b45309] uppercase">
             Mechanic Component Inspector
           </p>
-          <h3 className="font-display text-sm font-semibold text-white">{activeComp.name}</h3>
+          <h2 className="font-display text-base font-bold text-[#15181c]">{activeComp.name}</h2>
         </div>
         <HealthBadge status={activeComp.healthStatus} percentage={activeComp.healthPercentage} />
       </div>
@@ -87,7 +87,7 @@ export function InspectionPanel() {
           value={activeComp.id}
           onChange={(e) => selectComponent(e.target.value)}
           aria-label="Select component to inspect"
-          className="flex-1 rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-amber-400 focus:outline-none"
+          className="flex-1 rounded border border-[#b8b3a6] bg-white px-2.5 py-1.5 text-xs font-medium text-[#15181c]"
         >
           {vehicle.components.map((c) => (
             <option key={c.id} value={c.id}>
@@ -101,7 +101,7 @@ export function InspectionPanel() {
           <button
             type="button"
             onClick={() => openExplodedAssembly(activeComp.id)}
-            className="flex items-center gap-1.5 rounded border border-cyan-400/50 bg-cyan-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-cyan-200 transition hover:bg-cyan-500/25"
+            className="flex items-center gap-1.5 rounded border border-[#1e40af] bg-[#eff4ff] px-2.5 py-1.5 text-xs font-semibold text-[#1e3a8a] transition hover:bg-[#dbeafe]"
           >
             <Layers className="h-3.5 w-3.5" />
             <span>Explore Assembly</span>
@@ -111,7 +111,7 @@ export function InspectionPanel() {
 
       {/* Condition Status Buttons */}
       <div className="space-y-1.5">
-        <label className="block font-mono text-[10px] text-slate-400 uppercase">
+        <label className="block text-xs font-semibold text-[#3d434d] uppercase">
           Set Inspected Condition
         </label>
         <div className="grid grid-cols-4 gap-1.5">
@@ -120,16 +120,16 @@ export function InspectionPanel() {
               key={st}
               type="button"
               onClick={() => setCondition(st)}
-              className={`rounded border py-1.5 font-mono text-[10px] font-semibold uppercase transition ${
+              className={`rounded border py-1.5 font-mono text-xs font-semibold uppercase transition ${
                 condition === st
                   ? st === 'GREEN'
-                    ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                    ? 'border-[#047857] bg-[#059669] text-white'
                     : st === 'AMBER'
-                      ? 'border-amber-400 bg-amber-500/20 text-amber-200'
+                      ? 'border-[#b45309] bg-[#d97706] text-white'
                       : st === 'RED'
-                        ? 'border-rose-400 bg-rose-500/20 text-rose-200'
-                        : 'border-slate-400 bg-slate-600/30 text-slate-100'
-                  : 'border-slate-800 bg-slate-900 text-slate-400 hover:border-slate-700'
+                        ? 'border-[#b91c1c] bg-[#dc2626] text-white'
+                        : 'border-[#475569] bg-[#475569] text-white'
+                  : 'border-[#d6d2c7] bg-[#f7f6f2] text-[#3d434d] hover:border-[#b8b3a6]'
               }`}
             >
               {st}
@@ -141,8 +141,8 @@ export function InspectionPanel() {
       {/* Health Percentage (Disabled for GREY) */}
       <div className="space-y-1">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-slate-400">Measured Condition %</span>
-          <span className="font-mono font-semibold text-slate-100 tabular-nums">
+          <span className="text-[#3d434d]">Measured Condition %</span>
+          <span className="font-mono font-semibold text-[#15181c] tabular-nums">
             {condition === 'GREY' ? 'Uninspected (N/A)' : `${healthPct}%`}
           </span>
         </div>
@@ -153,7 +153,7 @@ export function InspectionPanel() {
           disabled={condition === 'GREY'}
           value={healthPct}
           onChange={(e) => setHealthPct(Number(e.target.value))}
-          className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-slate-800 accent-amber-400 disabled:opacity-40"
+          className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#d6d2c7] accent-[#b45309] disabled:opacity-40"
         />
       </div>
 
@@ -164,14 +164,14 @@ export function InspectionPanel() {
           value={measureLabel}
           onChange={(e) => setMeasureLabel(e.target.value)}
           placeholder="Measurement label"
-          className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-amber-400 focus:outline-none"
+          className="rounded border border-[#b8b3a6] bg-white px-2.5 py-1.5 text-xs text-[#15181c]"
         />
         <input
           type="text"
           value={measureValue}
           onChange={(e) => setMeasureValue(e.target.value)}
           placeholder="e.g. 4.8 mm / 12.7 V"
-          className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-amber-400 focus:outline-none"
+          className="rounded border border-[#b8b3a6] bg-white px-2.5 py-1.5 text-xs text-[#15181c]"
         />
       </div>
 
@@ -181,30 +181,25 @@ export function InspectionPanel() {
         value={notes}
         onChange={(e) => setNotes(e.target.value)}
         placeholder="Enter physical inspection observations..."
-        className="w-full rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200 focus:border-amber-400 focus:outline-none"
+        className="w-full rounded border border-[#b8b3a6] bg-white px-2.5 py-1.5 text-sm text-[#15181c]"
       />
 
       {/* Inspection Photo Upload */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 transition hover:border-amber-400/50 hover:text-amber-200">
+        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded border border-[#b8b3a6] bg-[#f7f6f2] px-2.5 py-1.5 text-xs font-medium text-[#15181c] transition hover:border-[#15181c]">
           <Upload className="h-3.5 w-3.5" />
           <span>{photo ? 'Change Photo' : 'Attach Inspection Photo'}</span>
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handlePhotoUpload}
-            className="hidden"
-          />
+          <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
         </label>
 
         <button
           type="button"
           onClick={handleSaveInspection}
-          className="flex items-center gap-1.5 rounded border border-amber-400/60 bg-amber-500/20 px-3 py-1.5 text-xs font-semibold text-amber-100 transition hover:bg-amber-500/30"
+          className="flex items-center gap-1.5 rounded border border-[#92400e] bg-[#b45309] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#92400e]"
         >
           {savedNotice ? (
             <>
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
+              <CheckCircle2 className="h-3.5 w-3.5" />
               <span>Saved!</span>
             </>
           ) : (
@@ -217,35 +212,28 @@ export function InspectionPanel() {
       </div>
 
       {photo && (
-        <div className="flex items-center gap-2 rounded border border-slate-800 bg-slate-900/70 p-2">
-          <img
-            src={photo.dataUrl}
-            alt={photo.name}
-            className="h-12 w-16 rounded object-cover"
-          />
-          <div className="min-w-0 flex-1 text-[11px]">
-            <p className="truncate font-medium text-slate-200">{photo.name}</p>
-            <p className="text-slate-400">Ready to attach to inspection log</p>
+        <div className="flex items-center gap-2 rounded bg-[#f7f6f2] p-2">
+          <img src={photo.dataUrl} alt={photo.name} className="h-12 w-16 rounded object-cover" />
+          <div className="min-w-0 flex-1 text-xs">
+            <p className="truncate font-medium text-[#15181c]">{photo.name}</p>
+            <p className="text-[#555d69]">Ready to attach to inspection log</p>
           </div>
         </div>
       )}
 
       {componentInspections.length > 0 && (
-        <div className="border-t border-slate-800 pt-2 space-y-1.5">
-          <p className="flex items-center gap-1 font-mono text-[10px] text-slate-400 uppercase">
-            <Camera className="h-3 w-3" />
+        <div className="space-y-1.5 border-t border-[#e6e3da] pt-2.5">
+          <h3 className="flex items-center gap-1 font-mono text-xs font-semibold text-[#3d434d] uppercase">
+            <Camera className="h-3.5 w-3.5" />
             Logged Inspections ({componentInspections.length})
-          </p>
+          </h3>
           {componentInspections.slice(0, 2).map((rec) => (
-            <div
-              key={rec.id}
-              className="rounded border border-slate-800 bg-slate-900/50 p-2 text-[11px]"
-            >
-              <div className="flex justify-between text-slate-400">
-                <span>{rec.mechanicName}</span>
+            <div key={rec.id} className="rounded bg-[#f7f6f2] p-2.5 text-xs">
+              <div className="flex justify-between text-[#555d69]">
+                <span className="font-medium text-[#15181c]">{rec.mechanicName}</span>
                 <span className="font-mono">{rec.inspectionDate}</span>
               </div>
-              <p className="mt-0.5 text-slate-200">{rec.notes}</p>
+              <p className="mt-0.5 text-[#3d434d]">{rec.notes}</p>
               {rec.images.length > 0 && (
                 <div className="mt-1.5 flex gap-2">
                   {rec.images.map((img) => (
@@ -253,7 +241,7 @@ export function InspectionPanel() {
                       key={img.id}
                       src={img.dataUrl}
                       alt={img.name}
-                      className="h-12 w-16 rounded border border-slate-700 object-cover"
+                      className="h-12 w-16 rounded border border-[#d6d2c7] object-cover"
                     />
                   ))}
                 </div>
@@ -262,6 +250,6 @@ export function InspectionPanel() {
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }

@@ -124,7 +124,7 @@ export const INITIAL_DEMO_VEHICLE: Vehicle = {
       estimatedReplacementCost: 3400,
       recommendedAction: 'Maintain 25 PSI cold tyre pressure; no replacement needed.',
       inspectionNotes: 'Tread depth measured at 3.8 mm center groove; alloy rim true with zero wobble.',
-      hotspotPosition: [0.74, 0.31, 0.10],
+      hotspotPosition: [0.89, 0.49, 0.06],
       cameraFocus: {
         position: [1.35, 0.62, 1.05],
         target: [0.74, 0.31, 0],
@@ -152,7 +152,7 @@ export const INITIAL_DEMO_VEHICLE: Vehicle = {
       estimatedReplacementCost: 4100,
       recommendedAction: 'Maintain 28–32 PSI cold pressure; even wear profile.',
       inspectionNotes: 'Center tread depth 3.4 mm. No punctures or sidewall cracking observed.',
-      hotspotPosition: [-0.74, 0.31, 0.11],
+      hotspotPosition: [-0.90, 0.48, 0.06],
       cameraFocus: {
         position: [-1.45, 0.65, 1.1],
         target: [-0.74, 0.31, 0],

@@ -28,7 +28,7 @@ export function VehicleControls({
   onToggleLabels,
 }: VehicleControlsProps) {
   return (
-    <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-700/70 bg-slate-950/85 px-2.5 py-2 backdrop-blur-md">
+    <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-2 rounded bg-white/95 px-2.5 py-2 backdrop-blur-sm">
       <div className="flex flex-wrap items-center gap-1">
         {PRESETS.map((p) => {
           const active = activePreset === p.id;
@@ -37,13 +37,13 @@ export function VehicleControls({
               key={p.id}
               type="button"
               onClick={() => onSelectPreset(p.id)}
-              className={`flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-semibold tracking-wider uppercase transition ${
+              className={`flex items-center gap-1 rounded px-2.5 py-1 text-xs font-semibold tracking-wide uppercase transition-colors ${
                 active
-                  ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40'
-                  : 'text-slate-300 hover:bg-slate-800/80 border border-transparent'
+                  ? 'bg-[#15181c] text-white'
+                  : 'text-[#3d434d] hover:bg-[#eae7e0] hover:text-[#15181c]'
               }`}
             >
-              {p.id === 'hero' && <RotateCcw className="h-3 w-3" />}
+              {p.id === 'hero' && <RotateCcw className="h-3.5 w-3.5" />}
               <span>{p.label}</span>
             </button>
           );
@@ -54,10 +54,10 @@ export function VehicleControls({
         <button
           type="button"
           onClick={onToggleLabels}
-          className={`flex items-center gap-1.5 rounded border px-2.5 py-1 text-[11px] font-medium transition ${
+          className={`flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-medium transition-colors ${
             showLabels
-              ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-200'
-              : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-600'
+              ? 'border-[#1d4ed8] bg-[#eff4ff] text-[#1e3a8a]'
+              : 'border-[#b8b3a6] bg-white text-[#3d434d] hover:border-[#15181c]'
           }`}
           title="Toggle 3D Hotspot Labels"
         >
@@ -68,10 +68,10 @@ export function VehicleControls({
         <button
           type="button"
           onClick={onToggleAutoRotate}
-          className={`flex items-center gap-1.5 rounded border px-2.5 py-1 text-[11px] font-medium transition ${
+          className={`flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-medium transition-colors ${
             autoRotate
-              ? 'border-cyan-500/40 bg-cyan-500/15 text-cyan-200'
-              : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-600'
+              ? 'border-[#1d4ed8] bg-[#eff4ff] text-[#1e3a8a]'
+              : 'border-[#b8b3a6] bg-white text-[#3d434d] hover:border-[#15181c]'
           }`}
           title="Toggle Auto-Rotation"
         >
