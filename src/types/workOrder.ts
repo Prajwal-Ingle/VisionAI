@@ -123,3 +123,16 @@ export interface InventoryItem {
   sellingPrice: number;
   unit: string;
 }
+
+export interface ServiceAppointment {
+  id: string;
+  vehicleKind: 'bike' | 'car';
+  vehicleLabel: string;
+  registrationNumber: string;
+  serviceType: string;
+  preferredDate: string;
+  timeSlot: string;
+  notes: string;
+  status: 'Scheduled' | 'Confirmed' | 'In Bay' | 'Completed';
+  createdAt: string;
+}

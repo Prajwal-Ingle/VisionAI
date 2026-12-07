@@ -1,15 +1,24 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { HealthStatus } from '../types/component';
-import type { InvoiceRecord, ServiceHistoryEntry, UserRole, Vehicle } from '../types/vehicle';
+import type {
+  InvoiceRecord,
+  ServiceHistoryEntry,
+  UserRole,
+  Vehicle,
+  VehicleKind,
+} from '../types/vehicle';
 import type {
   InspectionImage,
   InspectionRecord,
   InventoryItem,
+  ServiceAppointment,
   WorkOrder,
   WorkOrderTask,
 } from '../types/workOrder';
 import {
+  INITIAL_APPOINTMENTS,
+  INITIAL_CAR_VEHICLE,
   INITIAL_DEMO_VEHICLE,
   INITIAL_INVOICES,
   INITIAL_SERVICE_HISTORY,
@@ -30,6 +39,8 @@ function nowStamp(): string {
 function cloneInitialData() {
   return {
     vehicle: structuredClone(INITIAL_DEMO_VEHICLE) as Vehicle,
+    carVehicle: structuredClone(INITIAL_CAR_VEHICLE) as Vehicle,
+    appointments: structuredClone(INITIAL_APPOINTMENTS) as ServiceAppointment[],
     workOrders: structuredClone(INITIAL_DEMO_WORK_ORDERS) as WorkOrder[],
     inventory: structuredClone(INITIAL_DEMO_INVENTORY) as InventoryItem[],
     serviceHistory: structuredClone(INITIAL_SERVICE_HISTORY) as ServiceHistoryEntry[],
@@ -40,7 +51,10 @@ function cloneInitialData() {
 
 export interface AutoPilotState {
   role: UserRole;
+  activeVehicleKind: VehicleKind;
+  garageVehicles: Record<VehicleKind, Vehicle>;
   vehicle: Vehicle;
+  appointments: ServiceAppointment[];
   workOrders: WorkOrder[];
   activeWorkOrderId: string;
   inventory: InventoryItem[];
@@ -55,17 +69,36 @@ export interface AutoPilotState {
   activeAssemblyComponentId: string | null;
   cameraPreset: CameraPreset;
   autoRotate: boolean;
+  liteMode: boolean;
   cameraTrigger: number;
   lastActionToast: string | null;
+  preferredCustomerTab: 'health' | 'service' | 'timeline';
+  preselectedServicePackage: string;
 
   // Actions
   setRole: (role: UserRole) => void;
+  setPreferredCustomerTab: (tab: 'health' | 'service' | 'timeline') => void;
+  startServiceBooking: (packageName?: string, componentId?: string) => void;
+  openComponentTelemetry: (componentId: string) => void;
+  switchVehicleKind: (kind: VehicleKind) => void;
+  scheduleServicing: (params: {
+    vehicleKind: VehicleKind;
+    serviceType: string;
+    preferredDate: string;
+    timeSlot: string;
+    notes: string;
+  }) => ServiceAppointment;
+  updateAppointmentStatus: (
+    appointmentId: string,
+    status: ServiceAppointment['status']
+  ) => void;
   selectComponent: (componentId: string | null) => void;
   setHoveredComponent: (componentId: string | null) => void;
   openExplodedAssembly: (componentId: string) => void;
   closeExplodedAssembly: () => void;
   setCameraPreset: (preset: CameraPreset) => void;
   setAutoRotate: (value: boolean) => void;
+  setLiteMode: (value: boolean) => void;
   clearToast: () => void;
 
   // Customer actions
@@ -116,7 +149,13 @@ export const useAutoPilotStore = create<AutoPilotState>()(
   persist(
     (set, get) => ({
       role: 'CUSTOMER',
+      activeVehicleKind: 'bike',
+      garageVehicles: {
+        bike: initial.vehicle,
+        car: initial.carVehicle,
+      },
       vehicle: initial.vehicle,
+      appointments: initial.appointments,
       workOrders: initial.workOrders,
       activeWorkOrderId: 'WO-1042',
       inventory: initial.inventory,
@@ -130,10 +169,80 @@ export const useAutoPilotStore = create<AutoPilotState>()(
       activeAssemblyComponentId: null,
       cameraPreset: 'hero',
       autoRotate: false,
+      liteMode: false,
       cameraTrigger: 0,
       lastActionToast: null,
+      preferredCustomerTab: 'health',
+      preselectedServicePackage: 'Periodic Servicing & Oil Change',
 
       setRole: (role) => set({ role }),
+      setPreferredCustomerTab: (tab) => set({ preferredCustomerTab: tab }),
+      startServiceBooking: (packageName, componentId) =>
+        set((state) => ({
+          preferredCustomerTab: 'service',
+          preselectedServicePackage: packageName ?? state.preselectedServicePackage,
+          selectedComponentId: componentId ?? state.selectedComponentId,
+        })),
+      openComponentTelemetry: (componentId) =>
+        set((state) => ({
+          preferredCustomerTab: 'health',
+          selectedComponentId: componentId,
+          cameraPreset: 'focus',
+          cameraTrigger: state.cameraTrigger + 1,
+        })),
+
+      switchVehicleKind: (kind) =>
+        set((state) => {
+          const nextVehicle =
+            state.garageVehicles?.[kind] ??
+            (kind === 'car' ? structuredClone(INITIAL_CAR_VEHICLE) : structuredClone(INITIAL_DEMO_VEHICLE));
+          const matchingWo =
+            state.workOrders.find((w) => w.vehicleId === nextVehicle.id) ??
+            state.workOrders.find((w) => w.id === (kind === 'car' ? 'WO-1043' : 'WO-1042')) ??
+            state.workOrders[0];
+          return {
+            activeVehicleKind: kind,
+            vehicle: nextVehicle,
+            activeWorkOrderId: matchingWo?.id ?? state.activeWorkOrderId,
+            selectedComponentId: null,
+            activeViewMode: 'vehicle',
+            activeAssemblyComponentId: null,
+            cameraPreset: 'hero',
+            cameraTrigger: state.cameraTrigger + 1,
+          };
+        }),
+
+      scheduleServicing: ({ vehicleKind, serviceType, preferredDate, timeSlot, notes }) => {
+        const state = get();
+        const targetVehicle =
+          state.garageVehicles?.[vehicleKind] ??
+          (vehicleKind === 'car' ? INITIAL_CAR_VEHICLE : INITIAL_DEMO_VEHICLE);
+        const newApt: ServiceAppointment = {
+          id: `APT-${Math.floor(2100 + Math.random() * 7800)}`,
+          vehicleKind,
+          vehicleLabel: `${targetVehicle.make} ${targetVehicle.model}`,
+          registrationNumber: targetVehicle.registrationNumber,
+          serviceType,
+          preferredDate,
+          timeSlot,
+          notes: notes.trim() || 'Routine health check & periodic servicing requested.',
+          status: 'Scheduled',
+          createdAt: nowStamp(),
+        };
+        set({
+          appointments: [newApt, ...state.appointments],
+          lastActionToast: `Servicing booked for ${newApt.vehicleLabel} on ${preferredDate} (${timeSlot}).`,
+        });
+        return newApt;
+      },
+
+      updateAppointmentStatus: (appointmentId, status) =>
+        set((state) => ({
+          appointments: state.appointments.map((a) =>
+            a.id === appointmentId ? { ...a, status } : a
+          ),
+          lastActionToast: `Appointment ${appointmentId} updated to ${status}.`,
+        })),
 
       selectComponent: (componentId) =>
         set((state) => ({
@@ -167,6 +276,12 @@ export const useAutoPilotStore = create<AutoPilotState>()(
         })),
 
       setAutoRotate: (value) => set({ autoRotate: value }),
+
+      setLiteMode: (value) =>
+        set({
+          liteMode: value,
+          autoRotate: value ? false : get().autoRotate,
+        }),
 
       clearToast: () => set({ lastActionToast: null }),
 
@@ -263,9 +378,13 @@ export const useAutoPilotStore = create<AutoPilotState>()(
 
           return {
             vehicle,
+            garageVehicles: {
+              ...state.garageVehicles,
+              [state.activeVehicleKind]: vehicle,
+            },
             inspections: [newRecord, ...state.inspections],
             workOrders,
-            lastActionToast: 'Inspection recorded and synced to Digital Twin.',
+            lastActionToast: 'Inspection recorded and synced to Virtual Garage.',
           };
         }),
 
@@ -442,6 +561,10 @@ export const useAutoPilotStore = create<AutoPilotState>()(
         set({
           inventory: updatedInventory,
           vehicle: updatedVehicle,
+          garageVehicles: {
+            ...state.garageVehicles,
+            [state.activeVehicleKind]: updatedVehicle,
+          },
           workOrders: updatedWorkOrders,
           serviceHistory: [historyEntry, ...state.serviceHistory],
           invoices: updatedInvoices,
@@ -569,7 +692,13 @@ export const useAutoPilotStore = create<AutoPilotState>()(
       resetDemoData: () => {
         const fresh = cloneInitialData();
         set({
+          activeVehicleKind: 'bike',
+          garageVehicles: {
+            bike: fresh.vehicle,
+            car: fresh.carVehicle,
+          },
           vehicle: fresh.vehicle,
+          appointments: fresh.appointments,
           workOrders: fresh.workOrders,
           inventory: fresh.inventory,
           serviceHistory: fresh.serviceHistory,
@@ -587,15 +716,47 @@ export const useAutoPilotStore = create<AutoPilotState>()(
     {
       name: 'autopilot-ai-demo-state-v1',
       storage: createJSONStorage(() => localStorage),
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState ?? {}) as Partial<AutoPilotState>;
+        const mergedWorkOrders =
+          persisted.workOrders && persisted.workOrders.length >= 2
+            ? persisted.workOrders
+            : INITIAL_DEMO_WORK_ORDERS;
+        const mergedInventory =
+          persisted.inventory && persisted.inventory.length >= 8
+            ? persisted.inventory
+            : INITIAL_DEMO_INVENTORY;
+        const nextKind = persisted.activeVehicleKind ?? currentState.activeVehicleKind;
+        return {
+          ...currentState,
+          ...persisted,
+          activeVehicleKind: nextKind,
+          garageVehicles: persisted.garageVehicles ?? currentState.garageVehicles,
+          appointments: persisted.appointments ?? currentState.appointments,
+          workOrders: mergedWorkOrders,
+          inventory: mergedInventory,
+          activeWorkOrderId:
+            persisted.activeWorkOrderId &&
+            mergedWorkOrders.some((w) => w.id === persisted.activeWorkOrderId)
+              ? persisted.activeWorkOrderId
+              : nextKind === 'car'
+                ? 'WO-1043'
+                : 'WO-1042',
+        };
+      },
       partialize: (state) => ({
         role: state.role,
+        activeVehicleKind: state.activeVehicleKind,
+        garageVehicles: state.garageVehicles,
         vehicle: state.vehicle,
+        appointments: state.appointments,
         workOrders: state.workOrders,
         activeWorkOrderId: state.activeWorkOrderId,
         inventory: state.inventory,
         serviceHistory: state.serviceHistory,
         invoices: state.invoices,
         inspections: state.inspections,
+        liteMode: state.liteMode,
       }),
     }
   )

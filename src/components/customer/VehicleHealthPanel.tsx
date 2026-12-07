@@ -25,111 +25,104 @@ export function VehicleHealthPanel() {
   const recommendations = generateSimulatedRecommendations(vehicle);
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Selected Component Inspection Section */}
+    <div className="flex flex-col gap-5 text-white">
       {selected ? (
-        <section className="space-y-3.5 border-b border-[#d6d2c7] pb-4">
-          <div className="flex items-start justify-between gap-2">
+        <section className="space-y-3.5 border-b border-[#272b34] pb-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <p className="font-mono text-xs text-[#555d69] uppercase">
-                {selected.category} inspection
-              </p>
-              <h2 className="font-display text-lg font-bold text-[#15181c]">{selected.name}</h2>
+              <h2 className="font-display text-lg font-extrabold text-white">{selected.name}</h2>
+              <p className="font-mono text-xs text-[#9ca3af] uppercase">{selected.category}</p>
             </div>
             <HealthBadge status={selected.healthStatus} percentage={selected.healthPercentage} />
           </div>
 
-          {/* Explore Assembly CTA */}
           {selected.hasExplodedAssembly ? (
             <button
               type="button"
               onClick={() => openExplodedAssembly(selected.id)}
-              className="flex w-full items-center justify-center gap-2 rounded-md border border-[#1e40af] bg-[#1d4ed8] px-3 py-2.5 text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-[#1e40af]"
+              className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full bg-[#f97316] px-4 py-2.5 text-xs font-extrabold tracking-wider text-[#111418] uppercase transition hover:bg-[#ea580c]"
             >
               <Layers className="h-4 w-4" />
               <span>Explore Assembly (3D Exploded View)</span>
             </button>
           ) : (
-            <div className="flex items-center justify-between rounded-md bg-[#f7f6f2] px-3 py-2 text-xs text-[#555d69]">
+            <div className="flex items-center justify-between rounded-lg bg-[#101216] px-3 py-2 text-xs text-[#9ca3af]">
               <span className="flex items-center gap-1.5">
-                <Layers className="h-3.5 w-3.5" />
+                <Layers className="h-3.5 w-3.5 text-[#f97316]" />
                 <span>Assembly Slot: {selected.assemblyType}</span>
               </span>
-              <span className="font-mono text-xs font-medium uppercase">Blueprint Ready</span>
+              <span className="font-mono text-xs font-semibold uppercase">3D Ready</span>
             </div>
           )}
 
-          {/* Key Telemetry Spec Grid (flat inset surface, no nested card borders) */}
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-md bg-[#f7f6f2] p-3 text-xs">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-lg bg-[#101216] p-3 text-xs">
             <div>
-              <dt className="text-[#555d69] uppercase">Condition</dt>
-              <dd className="mt-0.5 font-mono font-semibold text-[#15181c] tabular-nums">
+              <dt className="font-mono text-[#9ca3af] uppercase">Condition</dt>
+              <dd className="mt-0.5 font-mono font-bold text-white tabular-nums">
                 {selected.healthPercentage !== null
                   ? `${selected.healthPercentage}% (${HEALTH_STYLE_MAP[selected.healthStatus].label})`
                   : 'Not physically inspected'}
               </dd>
             </div>
             <div>
-              <dt className="text-[#555d69] uppercase">Est. Remaining Life</dt>
-              <dd className="mt-0.5 font-medium text-[#15181c] tabular-nums">
+              <dt className="font-mono text-[#9ca3af] uppercase">Est. Remaining Life</dt>
+              <dd className="mt-0.5 font-semibold text-white tabular-nums">
                 {selected.estimatedRemainingLife ?? 'Pending physical inspection'}
               </dd>
             </div>
             <div>
-              <dt className="text-[#555d69] uppercase">Last Inspection</dt>
-              <dd className="mt-0.5 font-mono text-[#15181c] tabular-nums">
+              <dt className="font-mono text-[#9ca3af] uppercase">Last Inspection</dt>
+              <dd className="mt-0.5 font-mono text-white tabular-nums">
                 {selected.lastInspection ?? 'Not recorded'}
               </dd>
             </div>
             <div>
-              <dt className="text-[#555d69] uppercase">Last Replacement</dt>
-              <dd className="mt-0.5 font-mono text-[#15181c] tabular-nums">
+              <dt className="font-mono text-[#9ca3af] uppercase">Last Replacement</dt>
+              <dd className="mt-0.5 font-mono text-white tabular-nums">
                 {selected.lastReplacement ?? 'Original / N/A'}
               </dd>
             </div>
           </dl>
 
-          {/* Measurements if available */}
           {selected.measurements && Object.keys(selected.measurements).length > 0 && (
-            <div className="space-y-1.5 border-t border-[#e6e3da] pt-2.5">
-              <h3 className="font-mono text-xs font-semibold tracking-wide text-[#3d434d] uppercase">
+            <div className="space-y-1.5 border-t border-[#272b34] pt-2.5">
+              <h3 className="font-mono text-xs font-bold tracking-wide text-[#d4d4d8] uppercase">
                 Recorded Measurements
               </h3>
               <div className="space-y-1">
                 {Object.entries(selected.measurements).map(([k, v]) => (
                   <div key={k} className="flex items-center justify-between text-xs">
-                    <span className="text-[#555d69]">{k}</span>
-                    <span className="font-mono font-medium text-[#15181c]">{v}</span>
+                    <span className="text-[#9ca3af]">{k}</span>
+                    <span className="font-mono font-semibold text-white">{v}</span>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Recommended Action & Cost */}
           <div
-            className={`p-3 text-xs ${
+            className={`rounded-lg p-3 text-xs ${
               selected.healthStatus === 'RED'
-                ? 'bg-[#fef2f2] text-[#7f1d1d]'
+                ? 'bg-[#ef4444]/15 text-[#fecaca]'
                 : selected.healthStatus === 'AMBER'
-                  ? 'bg-[#fffbeb] text-[#78350f]'
+                  ? 'bg-[#f59e0b]/15 text-[#fde68a]'
                   : selected.healthStatus === 'GREY'
-                    ? 'bg-[#f1f5f9] text-[#334155]'
-                    : 'bg-[#ecfdf5] text-[#064e3b]'
+                    ? 'bg-[#101216] text-[#d4d4d8]'
+                    : 'bg-[#10b981]/15 text-[#a7f3d0]'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold">Recommended Next Action</span>
-              <span className="font-mono font-semibold tabular-nums">
+              <span className="font-bold">Recommended Next Action</span>
+              <span className="font-mono font-bold tabular-nums">
                 Est. ₹{selected.estimatedReplacementCost.toLocaleString('en-IN')}
               </span>
             </div>
-            <p className="mt-1">{selected.recommendedAction}</p>
+            <p className="mt-1 opacity-90">{selected.recommendedAction}</p>
           </div>
 
-          <div className="space-y-1.5 text-sm text-[#3d434d]">
-            <p className="leading-relaxed">{selected.inspectionNotes}</p>
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#555d69]">
+          <div className="space-y-1.5 text-sm text-[#d4d4d8]">
+            <p className="leading-relaxed [text-wrap:pretty]">{selected.inspectionNotes}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-mono text-xs text-[#9ca3af]">
               <span className="inline-flex items-center gap-1">
                 <Info className="h-3.5 w-3.5" />
                 {DATA_SOURCE_LABELS[selected.dataSource].label}
@@ -142,21 +135,22 @@ export function VehicleHealthPanel() {
           </div>
         </section>
       ) : (
-        <div className="border-b border-[#d0d5dd] bg-[#f6f7f9] p-3.5 text-sm text-[#373e4a]">
-          Click any hotspot on the 3D Bajaj Pulsar NS200 — or choose a component below — to inspect wear status, service estimates, and exploded mechanical assemblies.
+        <div className="rounded-lg bg-[#101216] p-3.5 text-sm text-[#d4d4d8]">
+          Click on any part of your {vehicle.make} {vehicle.model} — or choose a system below — to
+          review component wear and instant service insights.
         </div>
       )}
 
-      {/* All 8 Component Health List */}
+      {/* All Component Health List (flush divided rules, zero nested bordered box) */}
       <section className="space-y-2">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-sm font-bold tracking-wide text-[#15181c] uppercase">
+          <h2 className="font-display text-sm font-extrabold tracking-wide text-white uppercase">
             Vehicle Components ({vehicle.components.length})
           </h2>
-          <span className="text-xs text-[#555d69]">Select to focus camera</span>
+          <span className="font-mono text-xs text-[#9ca3af]">Select to inspect</span>
         </div>
 
-        <div className="divide-y divide-[#e2e5ea] border-y border-[#e2e5ea] bg-[#f6f7f9]">
+        <div className="-mx-4 divide-y divide-[#272b34] border-y border-[#272b34] bg-[#101216]">
           {vehicle.components.map((comp) => {
             const isSelected = comp.id === selectedComponentId;
             return (
@@ -164,22 +158,20 @@ export function VehicleHealthPanel() {
                 key={comp.id}
                 type="button"
                 onClick={() => selectComponent(comp.id)}
-                className={`flex w-full items-center justify-between px-3 py-2.5 text-left transition-colors ${
-                  isSelected ? 'bg-[#eff4ff]' : 'hover:bg-[#eae7e0]/70'
+                className={`flex min-h-[48px] w-full items-center justify-between px-4 py-2.5 text-left transition-colors ${
+                  isSelected ? 'bg-[#1b1e25]' : 'hover:bg-[#15171c]'
                 }`}
               >
                 <div className="min-w-0 pr-2">
                   <div className="flex items-center gap-2">
-                    <span className="truncate text-sm font-semibold text-[#15181c]">
-                      {comp.name}
-                    </span>
+                    <span className="truncate text-sm font-bold text-white">{comp.name}</span>
                     {comp.hasExplodedAssembly && (
-                      <span className="rounded bg-[#dbeafe] px-1.5 py-0.5 font-mono text-xs font-medium text-[#1e3a8a]">
-                        3D Explode
+                      <span className="rounded-full bg-[#f97316] px-2 py-0.5 font-mono text-xs font-extrabold text-[#111418]">
+                        3D
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 truncate text-xs text-[#555d69]">
+                  <p className="mt-0.5 truncate text-xs text-[#9ca3af]">
                     {comp.estimatedRemainingLife ?? 'Pending physical inspection'}
                   </p>
                 </div>
@@ -190,7 +182,7 @@ export function VehicleHealthPanel() {
                     percentage={comp.healthPercentage}
                     compact
                   />
-                  <ChevronRight className="h-4 w-4 text-[#555d69]" />
+                  <ChevronRight className="h-4 w-4 text-[#9ca3af]" />
                 </div>
               </button>
             );
@@ -198,48 +190,50 @@ export function VehicleHealthPanel() {
         </div>
       </section>
 
-      {/* Simulated AI Maintenance Recommendations */}
-      <section className="space-y-2.5 border-t border-[#d6d2c7] pt-3">
+      {/* Diagnostic Insights */}
+      <section className="space-y-2.5 pt-1">
         <div className="flex items-center justify-between">
-          <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#15181c]">
-            <Cpu className="h-4 w-4 text-[#1d4ed8]" />
-            <span>Maintenance Recommendations</span>
+          <h3 className="flex items-center gap-1.5 font-display text-sm font-extrabold text-white uppercase">
+            <Cpu className="h-4 w-4 text-[#f97316]" />
+            <span>Instant Diagnostic Insights</span>
           </h3>
-          <span className="rounded bg-[#eae7e0] px-2 py-0.5 font-mono text-xs text-[#3d434d]">
-            Simulated Rule Engine
+          <span className="rounded-full bg-[#101216] px-2.5 py-0.5 font-mono text-xs text-[#d4d4d8]">
+            Rule Engine
           </span>
         </div>
 
         {recommendations.length === 0 ? (
-          <div className="flex items-center gap-2 rounded-md bg-[#ecfdf5] p-3 text-sm text-[#065f46]">
+          <div className="flex items-center gap-2 rounded-lg bg-[#10b981]/15 p-3 text-sm text-[#34d399]">
             <ShieldCheck className="h-4 w-4" />
             <span>All inspected systems are healthy. No immediate actions required.</span>
           </div>
         ) : (
-          <div className="divide-y divide-[#e2e5ea] border-y border-[#e2e5ea] bg-white">
+          <div className="-mx-4 divide-y divide-[#272b34] border-y border-[#272b34] bg-[#101216]">
             {recommendations.map((rec) => (
               <button
                 key={rec.id}
                 type="button"
                 onClick={() => selectComponent(rec.componentId)}
-                className="w-full p-3 text-left transition-colors hover:bg-[#f7f6f2]"
+                className="w-full px-4 py-3 text-left transition-colors hover:bg-[#15171c]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 text-sm font-semibold text-[#15181c]">
+                  <span className="flex items-center gap-1.5 text-sm font-bold text-white">
                     {rec.priority === 'HIGH' ? (
-                      <AlertTriangle className="h-4 w-4 text-[#dc2626]" />
+                      <AlertTriangle className="h-4 w-4 text-[#f87171]" />
                     ) : (
-                      <Wrench className="h-4 w-4 text-[#b45309]" />
+                      <Wrench className="h-4 w-4 text-[#fbbf24]" />
                     )}
                     {rec.recommendation}
                   </span>
                   {rec.estimatedCost > 0 && (
-                    <span className="font-mono text-xs font-semibold text-[#1d4ed8] tabular-nums">
+                    <span className="font-mono text-xs font-bold text-[#fb923c] tabular-nums">
                       ₹{rec.estimatedCost}
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-[#3d434d]">{rec.reason}</p>
+                <p className="mt-1 text-xs leading-relaxed text-[#9ca3af] [text-wrap:pretty]">
+                  {rec.reason}
+                </p>
               </button>
             ))}
           </div>

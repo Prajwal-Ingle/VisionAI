@@ -1,5 +1,5 @@
-import { useMemo, useRef, type MutableRefObject } from 'react';
-import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
+import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { AssemblyPartInfo } from '../../types/component';
 import { HEALTH_STYLE_MAP } from '../ui/HealthBadge';
@@ -51,7 +51,13 @@ export function BrakeAssembly({
   onHoverPart,
 }: BrakeAssemblyProps) {
   const partRefs = useRef<Record<string, THREE.Group | null>>({});
+  const lastCoordsRef = useRef<Record<string, { x: number; y: number; visible: boolean }>>({});
   const vec = useMemo(() => new THREE.Vector3(), []);
+  const invalidate = useThree((s) => s.invalidate);
+
+  useEffect(() => {
+    invalidate();
+  }, [explodeProgress, parts, selectedPartId, hoveredPartId, invalidate]);
 
   const partMap = useMemo(() => {
     const map = new Map<string, AssemblyPartInfo>();
@@ -112,17 +118,33 @@ export function BrakeAssembly({
       );
       vec.project(camera);
 
+      const prev = lastCoordsRef.current[part.id];
+
       if (vec.z > 1 || vec.z < -1) {
-        el.style.opacity = '0';
-        el.style.pointerEvents = 'none';
+        if (!prev || prev.visible) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          lastCoordsRef.current[part.id] = { x: -1, y: -1, visible: false };
+        }
         continue;
       }
 
-      const x = (vec.x * 0.5 + 0.5) * size.width;
-      const y = (-vec.y * 0.5 + 0.5) * size.height;
+      const x = Math.round((vec.x * 0.5 + 0.5) * size.width * 2) / 2;
+      const y = Math.round((-vec.y * 0.5 + 0.5) * size.height * 2) / 2;
 
       // Keep projected labels strictly inside the 3D viewport above the bottom control bar
       const inBounds = x >= 24 && x <= size.width - 24 && y >= 56 && y <= size.height - 115;
+
+      if (
+        prev &&
+        prev.visible === inBounds &&
+        Math.abs(prev.x - x) < 0.5 &&
+        Math.abs(prev.y - y) < 0.5
+      ) {
+        continue;
+      }
+
+      lastCoordsRef.current[part.id] = { x, y, visible: inBounds };
       el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
       el.style.opacity = inBounds ? '1' : '0';
       el.style.pointerEvents = inBounds ? 'auto' : 'none';
@@ -150,11 +172,11 @@ export function BrakeAssembly({
     const info = partMap.get(id);
     const selected = selectedPartId === id;
     const hovered = hoveredPartId === id;
-    if (selected) return { color: '#1d4ed8', intensity: 0.45 };
-    if (hovered) return { color: '#2563eb', intensity: 0.25 };
-    if (info?.healthStatus === 'RED') return { color: '#dc2626', intensity: 0.35 };
-    if (info?.healthStatus === 'AMBER') return { color: '#d97706', intensity: 0.2 };
-    return { color: '#000000', intensity: 0 };
+    if (selected) return { color: '#f97316', intensity: 0.48 };
+    if (hovered) return { color: '#fb923c', intensity: 0.28 };
+    if (info?.healthStatus === 'RED') return { color: '#ef4444', intensity: 0.35 };
+    if (info?.healthStatus === 'AMBER') return { color: '#fbbf24', intensity: 0.2 };
+    return { color: '#0b0c0e', intensity: 0 };
   };
 
   const rotorSpokes = useMemo(() => Array.from({ length: 6 }, (_, i) => (i / 6) * Math.PI * 2), []);
@@ -517,15 +539,18 @@ export function BrakeLabelsOverlay({
             onMouseEnter={() => onHoverPart(part.id)}
             onMouseLeave={() => onHoverPart(null)}
             style={{ left: 0, top: 0, opacity: 0 }}
-            className={`absolute flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-medium whitespace-nowrap shadow-sm transition-colors will-change-transform ${
+            className={`absolute flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold whitespace-nowrap transition-colors will-change-transform ${
               !visible ? 'hidden' : ''
             } ${
               isSelected
-                ? 'border-[#15181c] bg-[#15181c] text-white'
-                : 'border-[#b8b3a6] bg-white/95 text-[#15181c] hover:border-[#15181c]'
+                ? 'border-[#f97316] bg-[#f97316] text-[#111418]'
+                : 'border-[#272b34] bg-[#15171c]/95 text-white hover:border-[#f97316]'
             }`}
           >
-            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: style.hex }} />
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ backgroundColor: isSelected ? '#111418' : style.hex }}
+            />
             <span>{part.name}</span>
           </button>
         );

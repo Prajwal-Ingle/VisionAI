@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 export interface LoadedAssetResult {
   kind: 'glb' | 'procedural-fallback';
@@ -15,6 +16,7 @@ interface AssetManifest {
 
 const gltfCache = new Map<string, GLTF>();
 const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
 
 /**
  * Checks `public/models/manifest.json` before attempting GLB downloads so missing

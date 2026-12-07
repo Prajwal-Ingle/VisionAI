@@ -4,6 +4,7 @@ import { ContactShadows, Environment, Lightformer, OrbitControls } from '@react-
 import { ArrowLeft, Box } from 'lucide-react';
 import { getFrontBrakeAssemblyParts } from '../../data/frontBrakeAssembly';
 import { useAutoPilotStore } from '../../store/useAutoPilotStore';
+import { CanvasErrorBoundary } from '../ui/CanvasErrorBoundary';
 import { LoadingScreen } from '../ui/LoadingScreen';
 import { AssemblyControls } from './AssemblyControls';
 import { BrakeAssembly, BrakeLabelsOverlay } from './BrakeAssembly';
@@ -73,102 +74,118 @@ export function ExplodedView() {
   };
 
   return (
-    <div className="showroom-panel flex h-full min-h-[540px] w-full flex-col overflow-hidden rounded-lg lg:flex-row">
+    <div className="forge-card flex h-full min-h-[540px] w-full flex-col overflow-hidden rounded-xl lg:flex-row">
       {/* Left/Center 3D Exploded Canvas */}
-      <div className="relative flex min-h-[380px] flex-1 flex-col overflow-hidden bg-[#e5e8ed]">
+      <div className="relative flex min-h-[380px] flex-1 flex-col overflow-hidden bg-[#101216]">
         {/* Top Overlay Header */}
         <div className="pointer-events-none absolute top-3 right-3 left-3 z-20 flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={closeExplodedAssembly}
-            className="pointer-events-auto flex items-center gap-2 rounded bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#14171c] backdrop-blur-sm transition hover:bg-white"
+            className="pointer-events-auto flex items-center gap-2 rounded-full border border-[#272b34] bg-[#0b0c0e]/90 px-3.5 py-1.5 text-xs font-bold text-white transition hover:border-[#f97316]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Full Motorcycle</span>
+            <span>Back to 3D Workshop</span>
           </button>
 
-          <div className="pointer-events-auto flex items-center gap-2 rounded bg-white/95 px-3 py-1.5 backdrop-blur-sm">
-            <Box className="h-3.5 w-3.5 text-[#1d4ed8]" />
+          <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-[#272b34] bg-[#0b0c0e]/90 px-3.5 py-1.5 text-white">
+            <Box className="h-3.5 w-3.5 text-[#f97316]" />
             <div className="text-xs">
-              <span className="font-display font-bold text-[#14171c]">
+              <span className="font-display font-bold">
                 Exploded View · {activeComponent?.shortLabel ?? 'Front Disc Brake'}
               </span>
-              <span className="ml-2 hidden text-[#525a67] sm:inline">
-                (Procedural Demo Geometry)
+              <span className="ml-2 hidden font-mono text-[#9ca3af] sm:inline">
+                (3D Interactive Sub-Assembly)
               </span>
             </div>
           </div>
         </div>
 
-        <Suspense fallback={<LoadingScreen label="Loading Front Disc Brake Assembly..." />}>
-          <Canvas
-            shadows
-            dpr={[1, 2]}
-            camera={{ position: [0.58, 0.34, -0.82], fov: 38, near: 0.05, far: 20 }}
-          >
-            <color attach="background" args={['#e5e8ed']} />
+        <CanvasErrorBoundary
+          fallback={
+            <div className="flex flex-1 flex-col items-center justify-center bg-[#101216] p-6 pt-16 pb-24 text-center">
+              <div className="max-w-md rounded-xl border border-[#f59e0b]/40 bg-[#15171c] p-4 text-xs text-[#fbbf24]">
+                <p className="font-bold">WebGL 3D Exploded View Unavailable</p>
+                <p className="mt-1 text-[#d4d4d8]">
+                  Use the part list on the right to inspect all {parts.length} brake assembly
+                  components in 2D mode.
+                </p>
+              </div>
+            </div>
+          }
+        >
+          <Suspense fallback={<LoadingScreen label="Loading Front Disc Brake Assembly..." />}>
+            <Canvas
+              frameloop="demand"
+              dpr={[1, 1.25]}
+              gl={{ antialias: true, powerPreference: 'low-power' }}
+              camera={{ position: [0.58, 0.34, -0.82], fov: 38, near: 0.05, far: 20 }}
+            >
+              <color attach="background" args={['#101216']} />
 
-            <ambientLight intensity={0.78} />
-            <directionalLight position={[2, 3.2, -2]} intensity={1.9} castShadow />
-            <directionalLight position={[-2, 1.8, 2]} intensity={0.95} color="#f8fafc" />
+              <ambientLight intensity={0.95} />
+              <directionalLight position={[2, 3.2, -2]} intensity={2.05} />
+              <directionalLight position={[-2, 1.8, 2]} intensity={1.05} color="#fdba74" />
 
-            <Environment resolution={256}>
-              <Lightformer
-                form="rect"
-                intensity={2.4}
-                position={[0, 4, -4]}
-                scale={[8, 3, 1]}
-                color="#ffffff"
+              <Environment frames={1} resolution={64}>
+                <Lightformer
+                  form="rect"
+                  intensity={2.4}
+                  position={[0, 4, -4]}
+                  scale={[8, 3, 1]}
+                  color="#ffffff"
+                />
+                <Lightformer
+                  form="rect"
+                  intensity={1.6}
+                  position={[-4, 1, 2]}
+                  scale={[5, 2, 1]}
+                  color="#fb923c"
+                />
+              </Environment>
+
+              <BrakeAssembly
+                parts={parts}
+                explodeProgress={explodeProgress}
+                selectedPartId={selectedPartId}
+                hoveredPartId={hoveredPartId}
+                labelRefs={labelRefs}
+                onSelectPart={(id) => setSelectedPartId(id)}
+                onHoverPart={(id) => setHoveredPartId(id)}
               />
-              <Lightformer
-                form="rect"
-                intensity={1.5}
-                position={[-4, 1, 2]}
-                scale={[5, 2, 1]}
-                color="#e2e8f0"
+
+              <ContactShadows
+                frames={1}
+                resolution={256}
+                position={[0, -0.22, -0.15]}
+                opacity={0.5}
+                scale={1.8}
+                blur={2}
+                far={1}
               />
-            </Environment>
 
-            <BrakeAssembly
-              parts={parts}
-              explodeProgress={explodeProgress}
-              selectedPartId={selectedPartId}
-              hoveredPartId={hoveredPartId}
-              labelRefs={labelRefs}
-              onSelectPart={(id) => setSelectedPartId(id)}
-              onHoverPart={(id) => setHoveredPartId(id)}
-            />
+              <OrbitControls
+                makeDefault
+                enableDamping
+                dampingFactor={0.08}
+                target={[0.04, 0.03, -0.18]}
+                minDistance={0.38}
+                maxDistance={2.2}
+              />
+            </Canvas>
+          </Suspense>
 
-            <ContactShadows
-              position={[0, -0.22, -0.15]}
-              opacity={0.38}
-              scale={1.8}
-              blur={2}
-              far={1}
-            />
+          <BrakeLabelsOverlay
+            parts={parts}
+            selectedPartId={selectedPartId}
+            hoveredPartId={hoveredPartId}
+            showLabels={showLabels}
+            labelRefs={labelRefs}
+            onSelectPart={(id) => setSelectedPartId(id)}
+            onHoverPart={(id) => setHoveredPartId(id)}
+          />
+        </CanvasErrorBoundary>
 
-            <OrbitControls
-              makeDefault
-              enableDamping
-              dampingFactor={0.08}
-              target={[0.04, 0.03, -0.18]}
-              minDistance={0.38}
-              maxDistance={2.2}
-            />
-          </Canvas>
-        </Suspense>
-
-        <BrakeLabelsOverlay
-          parts={parts}
-          selectedPartId={selectedPartId}
-          hoveredPartId={hoveredPartId}
-          showLabels={showLabels}
-          labelRefs={labelRefs}
-          onSelectPart={(id) => setSelectedPartId(id)}
-          onHoverPart={(id) => setHoveredPartId(id)}
-        />
-
-        {/* Bottom Exploded Animation Controls */}
         <div className="pointer-events-none absolute right-3 bottom-3 left-3 z-20">
           <AssemblyControls
             explodeProgress={explodeProgress}
@@ -186,7 +203,7 @@ export function ExplodedView() {
       </div>
 
       {/* Right Part Inspector */}
-      <aside className="w-full border-t border-[#d6d2c7] bg-white lg:w-[370px] lg:border-t-0 lg:border-l">
+      <aside className="w-full border-t border-[#272b34] bg-[#15171c] lg:w-[370px] lg:border-t-0 lg:border-l">
         <ComponentSelector
           parts={parts}
           selectedPartId={selectedPartId}

@@ -2,4 +2,11 @@ node_modules
 dist
 dist-ssr
 *.local
+*.tsbuildinfo
 .DS_Store
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/reference/
+.impeccable/config.local.json
+.impeccable/decision-payload.json

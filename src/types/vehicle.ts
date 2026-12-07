@@ -2,8 +2,11 @@ import type { AssemblyType, HealthConfidenceSource, HealthStatus, VehicleCompone
 
 export type UserRole = 'CUSTOMER' | 'MECHANIC';
 
+export type VehicleKind = 'bike' | 'car';
+
 export interface Vehicle {
   id: string;
+  vehicleKind?: VehicleKind;
   make: string;
   model: string;
   year: number;

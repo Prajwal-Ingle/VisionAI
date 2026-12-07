@@ -6,6 +6,7 @@ export const HEALTH_STYLE_MAP: Record<
     label: string;
     shortText: string;
     hex: string;
+    darkTextClass: string;
     badgeClass: string;
     dotClass: string;
   }
@@ -13,30 +14,34 @@ export const HEALTH_STYLE_MAP: Record<
   GREEN: {
     label: 'Healthy',
     shortText: 'OK',
-    hex: '#059669',
-    badgeClass: 'bg-[#ecfdf5] text-[#065f46] border-[#a7f3d0]',
-    dotClass: 'bg-[#059669]',
+    hex: '#10b981',
+    darkTextClass: 'text-[#34d399]',
+    badgeClass: 'bg-[#10b981]/15 text-[#34d399] border-[#10b981]/35',
+    dotClass: 'bg-[#34d399]',
   },
   AMBER: {
     label: 'Needs Attention',
     shortText: 'WARN',
-    hex: '#d97706',
-    badgeClass: 'bg-[#fffbeb] text-[#92400e] border-[#fcd34d]',
-    dotClass: 'bg-[#d97706]',
+    hex: '#f59e0b',
+    darkTextClass: 'text-[#fbbf24]',
+    badgeClass: 'bg-[#f59e0b]/15 text-[#fbbf24] border-[#f59e0b]/40',
+    dotClass: 'bg-[#fbbf24]',
   },
   RED: {
     label: 'Replacement Recommended',
     shortText: 'CRIT',
-    hex: '#dc2626',
-    badgeClass: 'bg-[#fef2f2] text-[#991b1b] border-[#fca5a5]',
-    dotClass: 'bg-[#dc2626]',
+    hex: '#ef4444',
+    darkTextClass: 'text-[#f87171]',
+    badgeClass: 'bg-[#ef4444]/15 text-[#f87171] border-[#ef4444]/40',
+    dotClass: 'bg-[#f87171]',
   },
   GREY: {
     label: 'Not Inspected',
     shortText: 'N/I',
     hex: '#64748b',
-    badgeClass: 'bg-[#f1f5f9] text-[#334155] border-[#cbd5e1]',
-    dotClass: 'bg-[#64748b]',
+    darkTextClass: 'text-[#94a3b8]',
+    badgeClass: 'bg-[#272b34] text-[#cbd5e1] border-[#3b414f]',
+    dotClass: 'bg-[#94a3b8]',
   },
 };
 
@@ -50,12 +55,12 @@ export function HealthBadge({ status, percentage, compact = false }: HealthBadge
   const style = HEALTH_STYLE_MAP[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-semibold tracking-wide uppercase tabular-nums ${style.badgeClass}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-bold tracking-wide whitespace-nowrap uppercase tabular-nums ${style.badgeClass}`}
     >
-      <span className={`h-2 w-2 rounded-full ${style.dotClass}`} />
+      <span className={`h-2 w-2 shrink-0 rounded-full ${style.dotClass}`} />
       <span>{compact ? style.shortText : style.label}</span>
       {percentage !== null && percentage !== undefined && (
-        <span className="font-mono text-xs opacity-90">· {percentage}%</span>
+        <span className="font-mono text-xs whitespace-nowrap opacity-95">· {percentage}%</span>
       )}
     </span>
   );

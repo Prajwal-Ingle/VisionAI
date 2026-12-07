@@ -1,5 +1,5 @@
-import { useMemo, type MutableRefObject } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { VehicleComponent } from '../../types/component';
 import { HEALTH_STYLE_MAP } from '../ui/HealthBadge';
@@ -9,15 +9,17 @@ interface VehicleHotspotProjectorProps {
   hotspotRefs: MutableRefObject<Record<string, HTMLDivElement | null>>;
 }
 
-/**
- * Projects 3D component anchor coordinates into screen pixels at 60fps via DOM refs
- * without creating nested React portals inside R3F.
- */
 export function VehicleHotspotProjector({
   components,
   hotspotRefs,
 }: VehicleHotspotProjectorProps) {
   const vec = useMemo(() => new THREE.Vector3(), []);
+  const lastCoordsRef = useRef<Record<string, { x: number; y: number; visible: boolean }>>({});
+  const invalidate = useThree((s) => s.invalidate);
+
+  useEffect(() => {
+    invalidate();
+  }, [components, invalidate]);
 
   useFrame(({ camera, size }) => {
     for (const comp of components) {
@@ -27,16 +29,31 @@ export function VehicleHotspotProjector({
       vec.set(comp.hotspotPosition[0], comp.hotspotPosition[1], comp.hotspotPosition[2]);
       vec.project(camera);
 
+      const prev = lastCoordsRef.current[comp.id];
+
       if (vec.z > 1 || vec.z < -1) {
-        el.style.opacity = '0';
-        el.style.pointerEvents = 'none';
+        if (!prev || prev.visible) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          lastCoordsRef.current[comp.id] = { x: -1, y: -1, visible: false };
+        }
         continue;
       }
 
-      const x = (vec.x * 0.5 + 0.5) * size.width;
-      const y = (-vec.y * 0.5 + 0.5) * size.height;
-
+      const x = Math.round((vec.x * 0.5 + 0.5) * size.width * 2) / 2;
+      const y = Math.round((-vec.y * 0.5 + 0.5) * size.height * 2) / 2;
       const inBounds = x >= 24 && x <= size.width - 24 && y >= 56 && y <= size.height - 68;
+
+      if (
+        prev &&
+        prev.visible === inBounds &&
+        Math.abs(prev.x - x) < 0.5 &&
+        Math.abs(prev.y - y) < 0.5
+      ) {
+        continue;
+      }
+
+      lastCoordsRef.current[comp.id] = { x, y, visible: inBounds };
       el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
       el.style.opacity = inBounds ? '1' : '0';
       el.style.pointerEvents = inBounds ? 'auto' : 'none';
@@ -49,7 +66,7 @@ export function VehicleHotspotProjector({
         const style = HEALTH_STYLE_MAP[comp.healthStatus];
         return (
           <mesh key={comp.id} position={comp.hotspotPosition}>
-            <sphereGeometry args={[0.015, 12, 12]} />
+            <sphereGeometry args={[0.015, 8, 8]} />
             <meshBasicMaterial color={style.hex} transparent opacity={0.9} />
           </mesh>
         );
@@ -100,15 +117,15 @@ export function VehicleHotspotsOverlay({
               onMouseEnter={() => onHover(comp.id)}
               onMouseLeave={() => onHover(null)}
               aria-label={`${comp.name} — ${style.label}`}
-              className={`relative flex h-5 w-5 items-center justify-center rounded-full border-2 border-white shadow-sm transition-transform duration-150 ${
-                isSelected ? 'scale-125 ring-2 ring-[#15181c]' : 'hover:scale-115'
+              className={`relative flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#0b0c0e] transition-transform duration-150 ${
+                isSelected ? 'scale-125 ring-2 ring-[#f97316]' : 'hover:scale-115'
               }`}
               style={{ backgroundColor: style.hex }}
             >
               {isAlert && (
                 <span
-                  className="pointer-events-none absolute inset-0 animate-ping rounded-full opacity-50"
-                  style={{ backgroundColor: style.hex }}
+                  className="pointer-events-none absolute -inset-1 rounded-full border opacity-60"
+                  style={{ borderColor: style.hex }}
                 />
               )}
               <span className="h-1.5 w-1.5 rounded-full bg-white" />
@@ -120,20 +137,20 @@ export function VehicleHotspotsOverlay({
                 onClick={() => onSelect(comp.id)}
                 onMouseEnter={() => onHover(comp.id)}
                 onMouseLeave={() => onHover(null)}
-                className={`ml-1.5 flex items-center gap-1.5 rounded border px-2 py-0.5 text-xs font-medium whitespace-nowrap shadow-sm transition-colors ${
+                className={`ml-1.5 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold whitespace-nowrap transition-colors ${
                   isSelected
-                    ? 'border-[#15181c] bg-[#15181c] text-white'
-                    : 'border-[#b8b3a6] bg-white/95 text-[#15181c] hover:border-[#15181c]'
+                    ? 'border-[#f97316] bg-[#f97316] text-[#111418]'
+                    : 'border-[#272b34] bg-[#15171c]/95 text-white hover:border-[#f97316]'
                 }`}
               >
                 <span
                   className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: style.hex }}
+                  style={{ backgroundColor: isSelected ? '#111418' : style.hex }}
                 />
                 <span>{comp.shortLabel}</span>
                 <span
                   className={`font-mono text-xs tabular-nums ${
-                    isSelected ? 'text-[#d6d2c7]' : 'text-[#555d69]'
+                    isSelected ? 'text-[#111418]' : style.darkTextClass
                   }`}
                 >
                   {comp.healthPercentage !== null ? `${comp.healthPercentage}%` : 'N/I'}

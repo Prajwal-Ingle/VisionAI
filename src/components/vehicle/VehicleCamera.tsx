@@ -33,7 +33,7 @@ export function VehicleCamera({
 }: VehicleCameraProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const tweenRef = useRef<gsap.core.Timeline | null>(null);
-  const { camera } = useThree();
+  const { camera, invalidate } = useThree();
 
   useEffect(() => {
     const controls = controlsRef.current;
@@ -54,12 +54,14 @@ export function VehicleCamera({
       camera.position.set(...goal.position);
       controls.target.set(...goal.target);
       controls.update();
+      invalidate();
       return;
     }
 
     const tl = gsap.timeline({
       onUpdate: () => {
         controls.update();
+        invalidate();
       },
     });
 
@@ -89,7 +91,13 @@ export function VehicleCamera({
     return () => {
       tl.kill();
     };
-  }, [preset, cameraTrigger, selectedComponent, camera]);
+  }, [preset, cameraTrigger, selectedComponent, camera, invalidate]);
+
+  useEffect(() => {
+    if (autoRotate) {
+      invalidate();
+    }
+  }, [autoRotate, invalidate]);
 
   return (
     <OrbitControls

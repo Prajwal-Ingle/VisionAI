@@ -8,12 +8,12 @@ export function InventoryPanel() {
   const lowStockItems = inventory.filter((i) => i.quantity <= i.minStock);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 text-white">
       {lowStockItems.length > 0 && (
-        <div className="flex items-start gap-2 rounded-md border border-[#fcd34d] bg-[#fffbeb] p-3 text-xs text-[#78350f]">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#b45309]" />
+        <div className="flex items-start gap-2 rounded-lg bg-[#f59e0b]/15 p-3 text-xs text-[#fde68a]">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#fbbf24]" />
           <div>
-            <p className="font-semibold">
+            <p className="font-bold">
               Low-Stock Alert ({lowStockItems.length}{' '}
               {lowStockItems.length === 1 ? 'item' : 'items'})
             </p>
@@ -26,65 +26,67 @@ export function InventoryPanel() {
 
       <section className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <h2 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#15181c] uppercase">
-            <Package className="h-4 w-4 text-[#b45309]" />
-            <span>Workshop Spare Parts Inventory</span>
+          <h2 className="flex items-center gap-1.5 font-display text-sm font-extrabold text-white uppercase">
+            <Package className="h-4 w-4 text-[#f97316]" />
+            <span>Spare Parts &amp; Tyres Inventory</span>
           </h2>
-          <span className="text-xs text-[#555d69]">Demo Stock Sync</span>
+          <span className="font-mono text-xs text-[#9ca3af]">Transparent Stock</span>
         </div>
 
-        <div className="divide-y divide-[#e2e5ea] border-y border-[#e2e5ea] bg-white">
+        <div className="-mx-4 divide-y divide-[#272b34] border-y border-[#272b34] bg-[#101216]">
           {inventory.map((item) => {
             const isLow = item.quantity <= item.minStock;
             return (
               <div
                 key={item.id}
-                className={`p-3 text-xs ${isLow ? 'bg-[#fffbeb]/70' : 'bg-white'}`}
+                className={`px-4 py-3 text-xs ${isLow ? 'bg-[#f59e0b]/5' : 'bg-[#101216]'}`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-semibold text-[#15181c]">{item.partName}</p>
-                    <p className="font-mono text-xs text-[#555d69]">{item.partNumber}</p>
+                    <p className="text-sm font-bold text-white">{item.partName}</p>
+                    <p className="font-mono text-xs text-[#9ca3af]">{item.partNumber}</p>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
+                      aria-label={`Decrease stock for ${item.partName}`}
                       onClick={() => adjustInventoryStock(item.id, -1)}
                       disabled={item.quantity === 0}
-                      className="rounded border border-[#b8b3a6] bg-[#f7f6f2] p-1 text-[#15181c] hover:border-[#15181c] disabled:opacity-35"
+                      className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#272b34] bg-[#15171c] text-white hover:border-[#f97316] disabled:opacity-35"
                       title="Decrease stock"
                     >
-                      <Minus className="h-3.5 w-3.5" />
+                      <Minus className="h-4 w-4" />
                     </button>
                     <span
                       className={`min-w-[54px] text-center font-mono text-xs font-bold tabular-nums ${
                         item.quantity === 0
-                          ? 'text-[#b91c1c]'
+                          ? 'text-[#f87171]'
                           : isLow
-                            ? 'text-[#b45309]'
-                            : 'text-[#047857]'
+                            ? 'text-[#fbbf24]'
+                            : 'text-[#34d399]'
                       }`}
                     >
                       {item.quantity} {item.unit}
                     </span>
                     <button
                       type="button"
+                      aria-label={`Restock ${item.partName} by 1`}
                       onClick={() => adjustInventoryStock(item.id, 1)}
-                      className="rounded border border-[#b8b3a6] bg-[#f7f6f2] p-1 text-[#15181c] hover:border-[#15181c]"
+                      className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#272b34] bg-[#15171c] text-white hover:border-[#f97316]"
                       title="Restock +1"
                     >
-                      <Plus className="h-3.5 w-3.5" />
+                      <Plus className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
 
-                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#3d434d] tabular-nums">
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#d4d4d8] tabular-nums">
                   <span>
                     Buy ₹{item.purchasePrice} · Sell ₹{item.sellingPrice}
                   </span>
                   <span>Min stock: {item.minStock}</span>
                 </div>
-                <p className="mt-1 truncate text-xs text-[#555d69]">
+                <p className="mt-1 truncate text-xs text-[#9ca3af]">
                   Fits: {item.compatibleVehicles.join(', ')}
                 </p>
               </div>

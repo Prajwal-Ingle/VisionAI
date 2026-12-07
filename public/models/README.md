@@ -17,3 +17,7 @@ By default, AutoPilot AI ships with **clearly labelled procedural Three.js demon
 3. The application runs offline and instantaneously without external CDN dependencies.
 
 To swap in a commercially licensed CAD/GLB model, place the `.glb` file in the appropriate subfolder and ensure exploded-view meshes are separately named nodes rather than a single merged mesh.
+
+## Included Open-License Model Attribution
+
+- `motorcycles/naked-street-bike.glb`: Converted and meshopt-compressed from **"Three Cylinder Naked Street Bike"** by **Jamie Hamel-Smith** (CC BY 4.0: https://creativecommons.org/licenses/by/4.0/), sourced via `mbaske/ml-motorcycles`.

@@ -10,16 +10,16 @@ export function RoleSwitcher({ role, onChange }: RoleSwitcherProps) {
   return (
     <div
       role="group"
-      aria-label="Demo Role Switcher"
-      className="inline-flex items-center rounded-md border border-[#adb5c2] bg-[#e3e6ec] p-0.5"
+      aria-label="Portal Switcher"
+      className="inline-flex items-center rounded-lg border border-[#272b34] bg-[#15171c] p-0.5"
     >
       <button
         type="button"
         onClick={() => onChange('CUSTOMER')}
-        className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold tracking-wider uppercase transition-colors duration-150 ${
+        className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-extrabold tracking-wide uppercase transition-colors duration-150 ${
           role === 'CUSTOMER'
-            ? 'bg-[#1d4ed8] text-white shadow-xs'
-            : 'text-[#3d434d] hover:text-[#15181c]'
+            ? 'bg-[#f97316] text-[#111418]'
+            : 'text-[#9ca3af] hover:text-white'
         }`}
       >
         <User className="h-3.5 w-3.5" />
@@ -28,10 +28,10 @@ export function RoleSwitcher({ role, onChange }: RoleSwitcherProps) {
       <button
         type="button"
         onClick={() => onChange('MECHANIC')}
-        className={`flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold tracking-wider uppercase transition-colors duration-150 ${
+        className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-extrabold tracking-wide uppercase transition-colors duration-150 ${
           role === 'MECHANIC'
-            ? 'bg-[#b45309] text-white shadow-xs'
-            : 'text-[#3d434d] hover:text-[#15181c]'
+            ? 'bg-[#fbbf24] text-[#111418]'
+            : 'text-[#9ca3af] hover:text-white'
         }`}
       >
         <Wrench className="h-3.5 w-3.5" />

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { HealthStatus, VehicleComponent } from '../../types/component';
 import { HEALTH_STYLE_MAP } from '../ui/HealthBadge';
@@ -21,7 +21,7 @@ function getEmissiveForStatus(
 ): { color: string; intensity: number } {
   if (isSelected) {
     return {
-      color: status === 'RED' ? '#ef4444' : status === 'AMBER' ? '#f59e0b' : '#22d3ee',
+      color: status === 'RED' ? '#ef4444' : status === 'AMBER' ? '#fbbf24' : '#f97316',
       intensity: 0.75,
     };
   }
@@ -34,7 +34,7 @@ function getEmissiveForStatus(
   if (status === 'AMBER') {
     return { color: '#f59e0b', intensity: 0.14 + pulse * 0.22 };
   }
-  return { color: '#000000', intensity: 0 };
+  return { color: '#0b0c0e', intensity: 0 };
 }
 
 function AlloyWheel({
@@ -60,8 +60,8 @@ function AlloyWheel({
   return (
     <group position={position}>
       {/* Tire carcass */}
-      <mesh rotation={[0, 0, 0]} castShadow receiveShadow>
-        <torusGeometry args={[tireRadius - tireWidth * 0.42, tireWidth * 0.44, 18, 40]} />
+      <mesh rotation={[0, 0, 0]}>
+        <torusGeometry args={[tireRadius - tireWidth * 0.42, tireWidth * 0.44, 12, 28]} />
         <meshStandardMaterial
           color="#13171f"
           roughness={0.82}
@@ -71,8 +71,8 @@ function AlloyWheel({
         />
       </mesh>
       {/* Outer alloy rim barrel */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
-        <cylinderGeometry args={[rimRadius, rimRadius, tireWidth * 0.72, 32, 1, true]} />
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[rimRadius, rimRadius, tireWidth * 0.72, 24, 1, true]} />
         <meshStandardMaterial
           color="#232a36"
           roughness={0.35}
@@ -84,16 +84,16 @@ function AlloyWheel({
       </mesh>
       {/* Cyan/silver rim pinstripe */}
       <mesh position={[0, 0, tireWidth * 0.37]}>
-        <ringGeometry args={[rimRadius - 0.008, rimRadius, 40]} />
+        <ringGeometry args={[rimRadius - 0.008, rimRadius, 28]} />
         <meshBasicMaterial color="#38bdf8" side={THREE.DoubleSide} transparent opacity={0.7} />
       </mesh>
       <mesh position={[0, 0, -tireWidth * 0.37]}>
-        <ringGeometry args={[rimRadius - 0.008, rimRadius, 40]} />
+        <ringGeometry args={[rimRadius - 0.008, rimRadius, 28]} />
         <meshBasicMaterial color="#38bdf8" side={THREE.DoubleSide} transparent opacity={0.7} />
       </mesh>
       {/* Central wheel hub */}
-      <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
-        <cylinderGeometry args={[0.055, 0.055, tireWidth * 0.9, 20]} />
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.055, 0.055, tireWidth * 0.9, 16]} />
         <meshStandardMaterial color="#374151" roughness={0.38} metalness={0.8} />
       </mesh>
       {/* 10 angled alloy spokes */}
@@ -102,7 +102,6 @@ function AlloyWheel({
           key={idx}
           position={[Math.cos(angle) * (rimRadius * 0.52), Math.sin(angle) * (rimRadius * 0.52), 0]}
           rotation={[0, 0, angle + (idx % 2 === 0 ? 0.14 : -0.14)]}
-          castShadow
         >
           <boxGeometry args={[rimRadius * 0.85, 0.016, 0.022]} />
           <meshStandardMaterial
@@ -130,7 +129,7 @@ export function PulsarNS200Model({
   onSelectComponent,
   onHoverComponent,
 }: PulsarNS200ModelProps) {
-  const pulseRef = useRef(0);
+  const invalidate = useThree((s) => s.invalidate);
   const frontDiscMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const frontCaliperMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const engineMatRef = useRef<THREE.MeshStandardMaterial>(null);
@@ -174,13 +173,7 @@ export function PulsarNS200Model({
     };
   }, [plateTexture]);
 
-  useFrame(({ clock }) => {
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const pulse = reducedMotion ? 0.5 : (Math.sin(clock.getElapsedTime() * 3.2) + 1) * 0.5;
-    pulseRef.current = pulse;
-
+  useEffect(() => {
     const updateMat = (mat: THREE.MeshStandardMaterial | null, compId: string) => {
       if (!mat) return;
       const comp = compMap.get(compId);
@@ -189,7 +182,7 @@ export function PulsarNS200Model({
         comp.healthStatus,
         selectedComponentId === compId,
         hoveredComponentId === compId,
-        pulse
+        0.5
       );
       mat.emissive.set(e.color);
       mat.emissiveIntensity = e.intensity;
@@ -202,7 +195,8 @@ export function PulsarNS200Model({
     updateMat(batteryMatRef.current, 'battery');
     updateMat(rearBrakeMatRef.current, 'rear-brake');
     updateMat(forkMatRef.current, 'front-suspension');
-  });
+    invalidate();
+  }, [compMap, selectedComponentId, hoveredComponentId, invalidate]);
 
   const bindInteraction = (id: string) => ({
     onClick: (e: ThreeEvent<MouseEvent>) => {
@@ -280,9 +274,9 @@ export function PulsarNS200Model({
 
         {/* Sculpted Fuel Tank */}
         <group position={[0.14, 0.88, 0]}>
-          <mesh scale={[1.45, 0.72, 0.95]} castShadow receiveShadow>
-            <sphereGeometry args={[0.19, 24, 18]} />
-            <meshPhysicalMaterial color="#0f172a" roughness={0.22} metalness={0.7} clearcoat={0.8} />
+          <mesh scale={[1.45, 0.72, 0.95]}>
+            <sphereGeometry args={[0.19, 18, 14]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.22} metalness={0.75} />
           </mesh>
           {/* Fuel cap */}
           <mesh position={[0.04, 0.135, 0]}>
@@ -299,9 +293,9 @@ export function PulsarNS200Model({
               <mesh position={[0.02, 0.01, z > 0 ? 0.017 : -0.017]}>
                 <boxGeometry args={[0.22, 0.024, 0.005]} />
                 <meshStandardMaterial
-                  color="#1d4ed8"
-                  emissive="#1e3a8a"
-                  emissiveIntensity={0.15}
+                  color="#f97316"
+                  emissive="#ea580c"
+                  emissiveIntensity={0.2}
                   roughness={0.25}
                 />
               </mesh>

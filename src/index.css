@@ -1,92 +1,131 @@
-@import "tailwindcss";
-
-@theme {
-  --font-sans: "Public Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Barlow", "Public Sans", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-}
+@import './fonts.css';
+@import 'tailwindcss';
 
 :root {
-  --bg-canvas: #eef0f3;
-  --surface-primary: #ffffff;
-  --surface-muted: #e3e6ec;
-  --surface-inset: #f6f7f9;
-  --border-subtle: #d0d5dd;
-  --border-strong: #adb5c2;
-  --text-primary: #14171c;
-  --text-secondary: #373e4a;
-  --text-muted: #525a67;
-  --accent-customer: #1d4ed8;
-  --accent-mechanic: #b45309;
+  --font-pit: 'Barlow Condensed', 'Barlow', system-ui, -apple-system, sans-serif;
+  --font-display: 'Outfit', 'Barlow', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Public Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --bg-canvas: #0b0c0e;
+  --surface-card: #15171c;
+  --surface-elevated: #1b1e25;
+  --surface-inset: #101216;
+  --border-subtle: #272b34;
+  --border-strong: #3b414f;
+
+  --text-primary: #ffffff;
+  --text-secondary: #d4d4d8;
+  --text-muted: #9ca3af;
+
+  --accent-orange: #f97316;
+  --accent-orange-hover: #ea580c;
+  --accent-orange-bright: #fb923c;
+  --accent-customer: #f97316;
+  --accent-mechanic: #f59e0b;
+
+  --health-green: #34d399;
+  --health-amber: #fbbf24;
+  --health-red: #f87171;
+  --health-grey: #94a3b8;
 }
 
 @layer base {
   html {
     font-size: 16px;
-    height: 100%;
-    background-color: var(--bg-canvas);
-  }
-
-  body,
-  #root {
-    height: 100%;
+    font-family: var(--font-sans);
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    caret-color: var(--accent-orange);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     font-size: 14px;
     line-height: 1.5;
   }
 
-  p,
-  li {
-    text-wrap: pretty;
+  ::selection {
+    background-color: var(--accent-orange);
+    color: #111418;
+  }
+
+  a,
+  button {
+    text-underline-offset: 4px;
   }
 
   button:focus-visible,
-  input:focus-visible,
+  a:focus-visible,
   select:focus-visible,
+  input:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--accent-customer);
+    outline: 2px solid var(--accent-orange);
     outline-offset: 2px;
   }
 }
 
-/* Precision showroom scrollbar */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+.font-pit {
+  font-family: var(--font-pit);
+  letter-spacing: -0.015em;
 }
 
-::-webkit-scrollbar-track {
-  background: #e3e6ec;
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #adb5c2;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #8792a3;
-}
-
-/* Elevated machined-aluminum showroom panel — neutral shadow, zero glow */
-.showroom-panel {
-  background-color: var(--surface-primary);
-  border: 1px solid var(--border-subtle);
-  box-shadow: 0 1px 3px rgba(20, 23, 28, 0.06);
+.font-mono {
+  font-family: var(--font-mono);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+/* Dark Obsidian & Forged Charcoal Hardware Surfaces */
+.forge-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.forge-card-hover {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.forge-card-hover:hover {
+  border-color: rgba(249, 115, 22, 0.55);
+  background-color: #181b22;
+}
+
+/* Crisp dark scrollbar matching obsidian surface */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b0c0e;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2b303c;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4b5263;
 }

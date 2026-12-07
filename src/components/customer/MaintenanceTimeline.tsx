@@ -23,22 +23,22 @@ export function MaintenanceTimeline() {
     }));
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 text-white">
       {/* Health Telemetry Chart */}
-      <section className="space-y-2 border-b border-[#d6d2c7] pb-4">
+      <section className="space-y-2 border-b border-[#272b34] pb-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-sm font-bold text-[#15181c] uppercase">
+          <h2 className="font-display text-sm font-extrabold text-white uppercase">
             Inspected Component Health (%)
           </h2>
-          <span className="text-xs text-[#555d69]">Uninspected excluded</span>
+          <span className="font-mono text-xs text-[#9ca3af]">Uninspected excluded</span>
         </div>
-        <div className="h-44 w-full rounded-md bg-[#f7f6f2] p-2">
+        <div className="h-44 w-full rounded-lg bg-[#101216] p-2">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} margin={{ top: 8, right: 8, left: -24, bottom: 2 }}>
               <XAxis
                 dataKey="name"
-                tick={{ fill: '#3d434d', fontSize: 11 }}
-                axisLine={{ stroke: '#b8b3a6' }}
+                tick={{ fill: '#d4d4d8', fontSize: 11 }}
+                axisLine={{ stroke: '#272b34' }}
                 tickLine={false}
                 interval={0}
                 angle={-22}
@@ -47,21 +47,21 @@ export function MaintenanceTimeline() {
               />
               <YAxis
                 domain={[0, 100]}
-                tick={{ fill: '#555d69', fontSize: 11 }}
+                tick={{ fill: '#9ca3af', fontSize: 11 }}
                 axisLine={false}
                 tickLine={false}
               />
               <Tooltip
-                cursor={{ fill: 'rgba(29,78,216,0.08)' }}
+                cursor={{ fill: 'rgba(249,115,22,0.1)' }}
                 contentStyle={{
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #b8b3a6',
-                  borderRadius: '6px',
+                  backgroundColor: '#15171c',
+                  border: '1px solid #f97316',
+                  borderRadius: '8px',
                   fontSize: '12px',
-                  color: '#15181c',
+                  color: '#ffffff',
                 }}
               />
-              <Bar dataKey="health" radius={[3, 3, 0, 0]}>
+              <Bar dataKey="health" radius={[4, 4, 0, 0]}>
                 {chartData.map((entry, idx) => (
                   <Cell key={idx} fill={entry.color} />
                 ))}
@@ -72,35 +72,35 @@ export function MaintenanceTimeline() {
       </section>
 
       {/* Component Maintenance Timeline */}
-      <section className="space-y-2.5 border-b border-[#d6d2c7] pb-4">
-        <h3 className="font-display text-sm font-bold text-[#15181c] uppercase">
+      <section className="space-y-2.5 border-b border-[#272b34] pb-4">
+        <h3 className="font-display text-sm font-extrabold text-white uppercase">
           Component Maintenance Timeline
         </h3>
-        <div className="divide-y divide-[#e2e5ea] border-y border-[#e2e5ea] bg-white">
+        <div className="-mx-4 divide-y divide-[#272b34] border-y border-[#272b34] bg-[#101216]">
           {timeline.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => selectComponent(item.componentId)}
-              className="w-full p-3 text-left text-xs transition-colors hover:bg-[#f7f6f2]"
+              className="w-full px-4 py-3 text-left text-xs transition-colors hover:bg-[#15171c]"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-[#15181c]">{item.componentName}</span>
+                <span className="text-sm font-bold text-white">{item.componentName}</span>
                 <HealthBadge
                   status={item.healthStatus}
                   percentage={item.healthPercentage}
                   compact
                 />
               </div>
-              <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-xs text-[#3d434d]">
+              <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-xs text-[#d4d4d8]">
                 <span>Last Inspected: {item.lastInspection ?? 'None'}</span>
                 <span>Last Replaced: {item.lastReplacement ?? 'Original'}</span>
                 <span>Window: {item.estimatedReplacementWindow}</span>
-                <span className="font-mono font-semibold text-[#1d4ed8] tabular-nums">
+                <span className="font-mono font-bold text-[#fb923c] tabular-nums">
                   Est. ₹{item.estimatedReplacementCost}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-[#555d69]">
+              <p className="mt-1 font-mono text-xs text-[#9ca3af]">
                 Basis: {DATA_SOURCE_LABELS[item.ruleBasis].label}
               </p>
             </button>
@@ -109,55 +109,55 @@ export function MaintenanceTimeline() {
       </section>
 
       {/* Service History */}
-      <section className="space-y-2.5 border-b border-[#d6d2c7] pb-4">
-        <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#15181c] uppercase">
-          <History className="h-4 w-4 text-[#1d4ed8]" />
+      <section className="space-y-2.5 border-b border-[#272b34] pb-4">
+        <h3 className="flex items-center gap-1.5 font-display text-sm font-extrabold text-white uppercase">
+          <History className="h-4 w-4 text-[#f97316]" />
           <span>Service History ({serviceHistory.length})</span>
         </h3>
 
-        <div className="divide-y divide-[#e2e5ea] border-y border-[#e2e5ea] bg-[#f6f7f9]">
+        <div className="-mx-4 divide-y divide-[#272b34] border-y border-[#272b34] bg-[#101216]">
           {serviceHistory.map((srv) => (
-            <div key={srv.id} className="space-y-1 p-3 text-xs">
+            <div key={srv.id} className="space-y-1 px-4 py-3 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-[#15181c]">{srv.title}</span>
-                <span className="font-mono text-sm font-bold text-[#1d4ed8] tabular-nums">
+                <span className="text-sm font-bold text-white">{srv.title}</span>
+                <span className="font-mono text-sm font-bold text-[#fb923c] tabular-nums">
                   ₹{srv.totalCost.toLocaleString('en-IN')}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-xs text-[#555d69] tabular-nums">
+              <div className="flex items-center justify-between font-mono text-xs text-[#9ca3af] tabular-nums">
                 <span>
                   {srv.date} · {srv.odometerKm.toLocaleString('en-IN')} km
                 </span>
                 <span>Tech: {srv.performedBy}</span>
               </div>
-              <p className="text-sm text-[#3d434d]">{srv.notes}</p>
+              <p className="text-sm text-[#d4d4d8] [text-wrap:pretty]">{srv.notes}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Reusable Vehicle Assembly Catalogue */}
+      {/* Compatible Vehicle Library */}
       <section className="space-y-2">
-        <h3 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#15181c] uppercase">
-          <Layers className="h-4 w-4 text-[#555d69]" />
+        <h3 className="flex items-center gap-1.5 font-display text-sm font-extrabold text-white uppercase">
+          <Layers className="h-4 w-4 text-[#9ca3af]" />
           <span>Compatible Vehicle Library</span>
         </h3>
-        <div className="divide-y divide-[#e2e5ea] border-y border-[#e2e5ea] bg-white">
+        <div className="-mx-4 divide-y divide-[#272b34] border-y border-[#272b34] bg-[#101216]">
           {VEHICLE_CATALOGUE.map((entry) => (
-            <div key={entry.id} className="p-3 text-xs">
+            <div key={entry.id} className="px-4 py-3 text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-[#15181c]">
+                <span className="font-bold text-white">
                   {entry.make} {entry.model} ({entry.modelYears})
                 </span>
                 <span
-                  className={`font-mono text-xs font-semibold uppercase ${
-                    entry.status === 'Active Demo Twin' ? 'text-[#1d4ed8]' : 'text-[#555d69]'
+                  className={`font-mono text-xs font-bold uppercase ${
+                    entry.status === 'Active Demo Twin' ? 'text-[#fb923c]' : 'text-[#9ca3af]'
                   }`}
                 >
                   {entry.status}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-[#3d434d]">{entry.notes}</p>
+              <p className="mt-1 text-xs text-[#d4d4d8] [text-wrap:pretty]">{entry.notes}</p>
             </div>
           ))}
         </div>

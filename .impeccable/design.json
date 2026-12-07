@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T10:47:43Z",
+  "title": "Design System: AutoPilot AI — Dark Obsidian & Forged-Orange Automotive Workshop",
+  "extensions": {
+    "colorMeta": {
+      "canvas-obsidian": {
+        "role": "neutral",
+        "displayName": "Obsidian Canvas",
+        "canonical": "#0b0c0e",
+        "tonalRamp": ["#0b0c0e", "#17191e", "#252932", "#383e4b", "#505868", "#70798b", "#9ca4b3", "#d4d8df"]
+      },
+      "surface-section": {
+        "role": "neutral",
+        "displayName": "Recessed Workshop Ground",
+        "canonical": "#0e1013",
+        "tonalRamp": ["#0e1013", "#1a1d23", "#292e37", "#3d4452", "#555e70", "#768092", "#a2aab8", "#d7dbe2"]
+      },
+      "surface-footer": {
+        "role": "neutral",
+        "displayName": "Footer Deep Obsidian",
+        "canonical": "#090a0c",
+        "tonalRamp": ["#090a0c", "#15171b", "#23262d", "#353a44", "#4d5361", "#6d7483", "#999fab", "#d2d5dc"]
+      },
+      "surface-card": {
+        "role": "neutral",
+        "displayName": "Forged Charcoal Card",
+        "canonical": "#15171c",
+        "tonalRamp": ["#15171c", "#21252d", "#313642", "#464d5d", "#5f687b", "#80899b", "#aab1be", "#dadde3"]
+      },
+      "surface-card-hover": {
+        "role": "neutral",
+        "displayName": "Forged Card Hover",
+        "canonical": "#181b22",
+        "tonalRamp": ["#181b22", "#242934", "#353b4a", "#4a5265", "#646d82", "#848d9f", "#adb4c1", "#dce0e7"]
+      },
+      "surface-elevated": {
+        "role": "neutral",
+        "displayName": "Elevated Bay Surface",
+        "canonical": "#1b1e25",
+        "tonalRamp": ["#1b1e25", "#272c36", "#383f4d", "#4e5668", "#687185", "#8891a3", "#b0b7c4", "#dde1e8"]
+      },
+      "surface-inset": {
+        "role": "neutral",
+        "displayName": "Inset Diagnostic Well",
+        "canonical": "#101216",
+        "tonalRamp": ["#101216", "#1c2027", "#2b303a", "#3f4654", "#586070", "#788191", "#a3aab6", "#d8dce2"]
+      },
+      "border-subtle": {
+        "role": "neutral",
+        "displayName": "Hairline Seam Subtle",
+        "canonical": "#272b34",
+        "tonalRamp": ["#14171c", "#272b34", "#393f4c", "#505869", "#6a7386", "#8a92a3", "#b2b8c5", "#dfe2e8"]
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Seam Strong",
+        "canonical": "#3b414f",
+        "tonalRamp": ["#181b22", "#292e39", "#3b414f", "#535b6e", "#6e778b", "#8e96a7", "#b6bcc8", "#e1e4ea"]
+      },
+      "text-primary": {
+        "role": "neutral",
+        "displayName": "Workshop White Ink",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#1f2228", "#3a3f48", "#585f6b", "#777f8c", "#99a0ab", "#bbc0c8", "#dedfe3", "#ffffff"]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Alloy Silver Ink",
+        "canonical": "#d4d4d8",
+        "tonalRamp": ["#1d1e22", "#36373e", "#53545c", "#72737c", "#93949d", "#b5b6bd", "#d4d4d8", "#ededef"]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Steel Muted Ink",
+        "canonical": "#9ca3af",
+        "tonalRamp": ["#191c22", "#2f343e", "#49505e", "#666e7e", "#848d9d", "#9ca3af", "#c2c7cf", "#e7e9ed"]
+      },
+      "accent-orange": {
+        "role": "primary",
+        "displayName": "Forged Orange",
+        "canonical": "#f97316",
+        "tonalRamp": ["#4b1c04", "#7c2e06", "#b24209", "#e05b0e", "#f97316", "#fb9444", "#fdb97d", "#ffe1c4"]
+      },
+      "accent-orange-hover": {
+        "role": "primary",
+        "displayName": "Forged Orange Hover",
+        "canonical": "#ea580c",
+        "tonalRamp": ["#481803", "#782805", "#aa3b08", "#d74e0b", "#ea580c", "#f47e3c", "#f9ab78", "#fddbc4"]
+      },
+      "accent-orange-bright": {
+        "role": "primary",
+        "displayName": "Forged Orange Bright",
+        "canonical": "#fb923c",
+        "tonalRamp": ["#4c2107", "#7d380d", "#b15215", "#e27022", "#fb923c", "#fcac67", "#fdca9b", "#ffe7cf"]
+      },
+      "accent-ink": {
+        "role": "neutral",
+        "displayName": "Carbon Contrast Ink",
+        "canonical": "#111418",
+        "tonalRamp": ["#111418", "#1e232a", "#303742", "#47515f", "#646f80", "#8791a0", "#b3bac4", "#e2e5e9"]
+      },
+      "accent-mechanic": {
+        "role": "secondary",
+        "displayName": "Mechanic Amber",
+        "canonical": "#f59e0b",
+        "tonalRamp": ["#452703", "#734205", "#a36008", "#d4810a", "#f59e0b", "#f8b83d", "#fbd17c", "#feebc2"]
+      },
+      "accent-mechanic-bright": {
+        "role": "secondary",
+        "displayName": "Mechanic Amber Bright",
+        "canonical": "#fbbf24",
+        "tonalRamp": ["#453004", "#735107", "#a6760b", "#d99d12", "#fbbf24", "#fcd056", "#fde18e", "#fef2cc"]
+      },
+      "health-green": {
+        "role": "semantic",
+        "displayName": "Healthy Emerald",
+        "canonical": "#34d399",
+        "tonalRamp": ["#063323", "#0b573c", "#127d57", "#1da877", "#34d399", "#65e1b5", "#9cedd0", "#d7f8ec"]
+      },
+      "health-green-base": {
+        "role": "semantic",
+        "displayName": "Healthy Emerald Base",
+        "canonical": "#10b981",
+        "tonalRamp": ["#042f21", "#085038", "#0d7553", "#10986b", "#10b981", "#44cc9d", "#84dfc0", "#ccf3e6"]
+      },
+      "health-amber": {
+        "role": "semantic",
+        "displayName": "Attention Amber",
+        "canonical": "#fbbf24",
+        "tonalRamp": ["#453004", "#735107", "#a6760b", "#d99d12", "#fbbf24", "#fcd056", "#fde18e", "#fef2cc"]
+      },
+      "health-red": {
+        "role": "semantic",
+        "displayName": "Critical Red",
+        "canonical": "#f87171",
+        "tonalRamp": ["#471111", "#781e1e", "#aa2d2d", "#dc4444", "#f87171", "#fa9999", "#fcc2c2", "#fee7e7"]
+      },
+      "health-red-base": {
+        "role": "semantic",
+        "displayName": "Critical Red Base",
+        "canonical": "#ef4444",
+        "tonalRamp": ["#460c0c", "#771515", "#a91e1e", "#d82929", "#ef4444", "#f47575", "#f9a9a9", "#fddbdb"]
+      },
+      "health-grey": {
+        "role": "semantic",
+        "displayName": "Uninspected Slate",
+        "canonical": "#94a3b8",
+        "tonalRamp": ["#191e26", "#2c3543", "#414e62", "#596880", "#75859e", "#94a3b8", "#bac4d2", "#e4e8ee"]
+      },
+      "health-grey-base": {
+        "role": "semantic",
+        "displayName": "Uninspected Slate Base",
+        "canonical": "#64748b",
+        "tonalRamp": ["#161b23", "#28303e", "#3c475a", "#515f76", "#64748b", "#8795aa", "#b3bccb", "#e1e5ec"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Workshop Display (Outfit)",
+        "purpose": "Hero headlines, section titles, portal wordmark, and inspector headings."
+      },
+      "pit-display": {
+        "displayName": "Pit Telemetry Numerals (Barlow Condensed)",
+        "purpose": "Condensed fleet health counters, Health Index scores, and active bay headers."
+      },
+      "body": {
+        "displayName": "Operational Body (Public Sans)",
+        "purpose": "Service descriptions, form labels, customer reviews, and workshop copy."
+      },
+      "mono": {
+        "displayName": "Telemetry Mono (JetBrains Mono)",
+        "purpose": "Registration plates, VINs, percentages, dates, status chips, and toast readouts."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "forge-card-hover",
+        "value": "border-color 160ms ease, background-color 160ms ease",
+        "purpose": "Subtle hairline border highlight to forged orange and surface step to #181b22 on interactive workshop cards."
+      },
+      {
+        "name": "split-text-rise",
+        "value": "0.55s ease",
+        "purpose": "Word-level SplitText load entrance on the landing hero headline."
+      },
+      {
+        "name": "service-card-reveal",
+        "value": "0.55s expo.out (0.07s stagger)",
+        "purpose": "Scroll-triggered 20px reveal across the 5 Comprehensive Vehicle Care cards when reduced-motion is off."
+      },
+      {
+        "name": "counter-roll",
+        "value": "0.25s linear",
+        "purpose": "Numeric telemetry CountUp roll on Bike Bay and Car Bay health percentages."
+      },
+      {
+        "name": "lenis-wheel",
+        "value": "0.12 lerp",
+        "purpose": "Smooth landing page wheel scrolling synced with GSAP ScrollTrigger when reduced-motion is off."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "2xl", "value": "1536px" },
+      { "name": "max-landing", "value": "1440px" },
+      { "name": "max-portal", "value": "1680px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Forged-Orange Primary CTA",
+      "kind": "button",
+      "refersTo": "button-orange-primary",
+      "description": "Primary pill action across landing, booking, and 3D exploration with AAA #111418 ink.",
+      "html": "<button type=\"button\" class=\"ds-btn-orange\"><span>Book a Service</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-orange { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-orange, #f97316); color: #111418; border: none; border-radius: 9999px; padding: 12px 24px; font-family: var(--font-sans, 'Public Sans', sans-serif); font-size: 14px; font-weight: 800; cursor: pointer; transition: background-color 0.15s ease; } .ds-btn-orange:hover { background: var(--accent-orange-hover, #ea580c); } .ds-btn-orange:focus-visible { outline: 2px solid var(--accent-orange, #f97316); outline-offset: 2px; }"
+    },
+    {
+      "name": "Mechanic Bay Entry Pill",
+      "kind": "button",
+      "refersTo": "button-mechanic-entry",
+      "description": "Amber-rimmed dark pill for Mechanic Workshop navigation and bay execution.",
+      "html": "<button type=\"button\" class=\"ds-btn-mechanic\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"/></svg><span>Mechanic Workshop</span></button>",
+      "css": ".ds-btn-mechanic { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-card, #15171c); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 9999px; padding: 8px 14px; font-family: var(--font-sans, 'Public Sans', sans-serif); font-size: 12px; font-weight: 700; cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; } .ds-btn-mechanic:hover { border-color: #fbbf24; background: var(--surface-elevated, #1b1e25); } .ds-btn-mechanic:focus-visible { outline: 2px solid var(--accent-orange, #f97316); outline-offset: 2px; }"
+    },
+    {
+      "name": "Vehicle Kind Pill Switcher",
+      "kind": "nav",
+      "description": "Segmented Bike / Car pill toggle in the dark portal header.",
+      "html": "<div class=\"ds-vehicle-switch\" role=\"group\" aria-label=\"Vehicle Kind\"><button type=\"button\" class=\"ds-vehicle-btn ds-vehicle-active\">Bike</button><button type=\"button\" class=\"ds-vehicle-btn\">Car</button></div>",
+      "css": ".ds-vehicle-switch { display: inline-flex; align-items: center; gap: 2px; background: var(--surface-card, #15171c); border: 1px solid var(--border-subtle, #272b34); border-radius: 9999px; padding: 2px; } .ds-vehicle-btn { border: none; border-radius: 9999px; padding: 4px 12px; background: transparent; color: var(--text-muted, #9ca3af); font-family: var(--font-sans, 'Public Sans', sans-serif); font-size: 12px; font-weight: 700; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; } .ds-vehicle-btn:hover { color: var(--text-primary, #ffffff); } .ds-vehicle-active { background: var(--accent-orange, #f97316); color: #111418; } .ds-vehicle-active:hover { color: #111418; } .ds-vehicle-btn:focus-visible { outline: 2px solid var(--accent-orange, #f97316); outline-offset: 2px; }"
+    },
+    {
+      "name": "Forge Service Card",
+      "kind": "card",
+      "refersTo": "forge-card",
+      "description": "Interactive .forge-card-hover service tile with #101216 inset icon well.",
+      "html": "<button type=\"button\" class=\"ds-forge-card\"><span class=\"ds-forge-icon\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#f97316\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></span><span class=\"ds-forge-title\">Brake</span><span class=\"ds-forge-sub\">Inspection &amp; Fix</span></button>",
+      "css": ".ds-forge-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; width: 190px; background: var(--surface-card, #15171c); border: 1px solid var(--border-subtle, #272b34); border-radius: 12px; padding: 28px 20px; text-align: center; cursor: pointer; transition: border-color 160ms ease, background-color 160ms ease; } .ds-forge-card:hover { border-color: rgba(249, 115, 22, 0.55); background: #181b22; } .ds-forge-card:focus-visible { outline: 2px solid var(--accent-orange, #f97316); outline-offset: 2px; } .ds-forge-icon { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 12px; background: var(--surface-inset, #101216); border: 1px solid var(--border-subtle, #272b34); } .ds-forge-title { font-family: var(--font-display, 'Outfit', sans-serif); font-size: 16px; font-weight: 700; color: var(--text-primary, #ffffff); } .ds-forge-sub { font-family: var(--font-sans, 'Public Sans', sans-serif); font-size: 12px; color: var(--text-muted, #9ca3af); }"
+    },
+    {
+      "name": "Dark Health Badge",
+      "kind": "chip",
+      "description": "Tinted semantic HealthBadge chip pairing an 8px LED dot with tabular score.",
+      "html": "<span class=\"ds-health-chip\"><span class=\"ds-health-dot\" aria-hidden=\"true\"></span><span>Healthy</span><span class=\"ds-health-pct\">· 88%</span></span>",
+      "css": ".ds-health-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.15); color: var(--health-green, #34d399); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 4px; padding: 2px 8px; font-family: var(--font-sans, 'Public Sans', sans-serif); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.025em; font-variant-numeric: tabular-nums; } .ds-health-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--health-green, #34d399); } .ds-health-pct { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-weight: 600; }"
+    },
+    {
+      "name": "Workshop Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Charcoal booking and measurement input with #272b34 seam and forged-orange focus ring.",
+      "html": "<input type=\"text\" class=\"ds-input\" placeholder=\"e.g., Brake squeak, oil service due\" aria-label=\"Symptoms or notes\" />",
+      "css": ".ds-input { width: 100%; max-width: 320px; background: var(--surface-card, #15171c); color: var(--text-primary, #ffffff); border: 1px solid var(--border-subtle, #272b34); border-radius: 8px; padding: 8px 10px; font-family: var(--font-sans, 'Public Sans', sans-serif); font-size: 12px; transition: border-color 0.15s ease; } .ds-input::placeholder { color: var(--text-muted, #9ca3af); } .ds-input:hover { border-color: var(--border-strong, #3b414f); } .ds-input:focus-visible { outline: 2px solid var(--accent-orange, #f97316); outline-offset: 2px; }"
+    },
+    {
+      "name": "Portal Inspector Sidebar",
+      "kind": "card",
+      "description": "Forge-card inspector container with #101216 3-tab rail and forged-orange active tab.",
+      "html": "<aside class=\"ds-sidebar\"><div class=\"ds-tab-rail\"><button type=\"button\" class=\"ds-tab ds-tab-active\">Health &amp; 3D</button><button type=\"button\" class=\"ds-tab\">Book &amp; Track</button><button type=\"button\" class=\"ds-tab\">Timeline</button></div><div class=\"ds-sidebar-body\"><h3 class=\"ds-sidebar-title\">Front Brake Pads &amp; Disc</h3><p class=\"ds-sidebar-meta\">BRAKING SYSTEM · 32%</p></div></aside>",
+      "css": ".ds-sidebar { width: 320px; background: var(--surface-card, #15171c); border: 1px solid var(--border-subtle, #272b34); border-radius: 12px; overflow: hidden; color: var(--text-primary, #ffffff); } .ds-tab-rail { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface-inset, #101216); border-bottom: 1px solid var(--border-subtle, #272b34); padding: 4px; } .ds-tab { border: none; border-radius: 8px; padding: 8px 4px; background: transparent; color: var(--text-muted, #9ca3af); font-family: var(--font-sans, 'Public Sans', sans-serif); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.025em; cursor: pointer; transition: color 0.15s ease; } .ds-tab:hover { color: var(--text-primary, #ffffff); } .ds-tab-active { background: var(--accent-orange, #f97316); color: #111418; } .ds-tab-active:hover { color: #111418; } .ds-sidebar-body { padding: 16px; } .ds-sidebar-title { margin: 0; font-family: var(--font-display, 'Outfit', sans-serif); font-size: 16px; font-weight: 800; } .ds-sidebar-meta { margin: 4px 0 0; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 12px; color: var(--health-red, #f87171); font-variant-numeric: tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Dark Obsidian & Forged-Orange Automotive Workshop",
+    "overview": "AutoPilot AI is a synchronized Virtual Garage and 3D Workshop for both Bikes (Bajaj Pulsar NS200) and Cars (Hyundai i20 N Line). Every route—from the dark editorial workshop landing page (/) through the Customer Garage (/customer) and Mechanic Workshop (/mechanic), the 2D Interactive Schematic (VehicleLiteView), and the 3D WebGL viewports (VehicleViewer and ExplodedView)—shares one unified dark hardware visual grammar: a deep obsidian canvas (#0b0c0e) layered with forged-charcoal cards (#15171c), recessed inset wells (#101216), and elevated active states (#1b1e25), bounded by 1px hairline structural seams (#272b34 and #3b414f) and anchored by high-contrast forged-orange (#f97316) actions with deep carbon ink (#111418).\n\nShared copy and service catalogs in src/data/workshopStrings.ts bind the landing narrative directly to the operational portals and WorkshopFooter, eliminating any split between marketing shell and diagnostic workspace. Both Bike (WO-1042, Bajaj Pulsar NS200) and Car (WO-1043, Hyundai i20 N Line) share full work-order and spare-parts parity (src/data/demoWorkOrders.ts), while three-dimensional inspection pairs dark obsidian studio scenes with warm orange rim lighting (#fdba74, #fb923c), forged-orange floor calibration rings and mesh highlights (#f97316, #fb923c, #ea580c), and on-demand rendering (frameloop=\"demand\") alongside a matching dark #101216 2D interactive bay schematic for cars and WebGL-free environments.",
+    "keyCharacteristics": [
+      "Unified Dark Obsidian & Forged-Orange Automotive Workshop across /, /customer, /mechanic, 2D schematics, and 3D WebGL viewports.",
+      "Layered dark hardware surfaces (#0b0c0e canvas, #15171c .forge-card, #1b1e25 elevated, #101216 inset) separated by 1px hairline borders (#272b34 / #3b414f) with zero decorative drop shadows.",
+      "Forged-orange primary CTAs (#f97316, #ea580c hover) paired with AAA-contrast #111418 ink, warm #fb923c highlights, and #fbbf24 / #f59e0b mechanic role accents.",
+      "Self-hosted typography pairing Outfit display headings, Barlow Condensed condensed telemetry numerals, Public Sans UI copy, and JetBrains Mono readouts.",
+      "Shared domain vocabulary (workshopStrings.ts) and photorealistic dark studio assets (/images/hero-workshop.webp, /images/xray-chassis.webp) linking the landing showcase directly to live booking and 3D inspection."
+    ],
+    "rules": [
+      {
+        "name": "The AAA Forged-Orange Ink Rule",
+        "body": "Whenever #f97316 forged orange or #fbbf24 amber serves as a solid button, badge, or active tab fill, text and icons on top must use #111418 dark ink—never #ffffff—to maintain high contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Single-Canvas Dark Polarity Rule",
+        "body": "Every route, modal, 2D schematic, and 3D studio stage sits on #0b0c0e–#15171c dark hardware surfaces; never reintroduce daylight white panels or light-grey page backgrounds inside portals.",
+        "section": "colors"
+      },
+      {
+        "name": "The Uninspected Honesty Rule",
+        "body": "Components with GREY status and null health never display fabricated percentages or green/amber tints; render N/I (compact) or Not Inspected in #94a3b8 / #cbd5e1 until inspected.",
+        "section": "colors"
+      },
+      {
+        "name": "The Direct-Headline Rule",
+        "body": "Sections and inspector panels open straight into their Outfit heading without small uppercase eyebrow kickers stacked above titles.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Telemetry Rule",
+        "body": "Every numeric health percentage, odometer figure, work-order ID, date, and trust stat carries tabular-nums (and JetBrains Mono or Barlow Condensed) so figures stay aligned across updates and counters.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline-Seam & Tonal-Step Rule",
+        "body": "Convey depth by stepping between #101216 inset wells, #15171c cards, and #1b1e25 active surfaces bordered by 1px solid #272b34—never add blurred drop shadows or glowing neon card halos.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Reduced-Motion Respect Rule",
+        "body": "Smooth scrolling (html gated via @media (prefers-reduced-motion: no-preference) plus Lenis), GSAP ScrollTrigger .service-card-reveal staggers, SplitText headline reveals, and ExplodedView playback all check prefers-reduced-motion: reduce and snap cleanly to resting state when enabled.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do build every surface on #0b0c0e obsidian, #15171c .forge-card panels, #101216 inset wells, and 1px solid #272b34 hairline seams.",
+      "Do pair #f97316 forged-orange and #fbbf24 amber fills exclusively with #111418 dark ink for AAA readability.",
+      "Do import shared brand copy, service packages, trust stats, and testimonials from src/data/workshopStrings.ts and reuse WorkshopFooter across all routes.",
+      "Do preserve frameloop=\"demand\" on 3D canvases, honor prefers-reduced-motion: reduce, and keep VehicleLiteView first-class for Cars and WebGL fallbacks.",
+      "Do display N/I / Not Inspected (GREY) for uninspected components without fabricating health percentages."
+    ],
+    "donts": [
+      "Don't add eyebrow kickers above section headings or decorative drop shadows on cards and controls.",
+      "Don't put #ffffff text on #f97316 forged-orange buttons or reintroduce light #e5e8ed / white panels into the dark obsidian workspace.",
+      "Don't drop below 12px functional UI copy or 16px root html rem sizing, and never reference external Google Fonts CDN links.",
+      "Don't reintroduce legacy cobalt (#2563eb / #1d4ed8) mesh or UI highlights, daylight #e5e8ed/white panels, or removed .font-jakarta aliases—keep display headings on .font-display (Outfit) and 3D mesh selection/hover highlights on forged orange (#f97316 / #fb923c / #ea580c)."
+    ]
+  }
+}

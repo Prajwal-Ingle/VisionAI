@@ -23,43 +23,50 @@ export function MechanicDashboard() {
 
   const [activeTab, setActiveTab] = useState<MechanicTab>('inspect');
 
-  const wo = workOrders.find((w) => w.id === activeWorkOrderId) ?? workOrders[0];
+  const wo =
+    workOrders.find((w) => w.id === activeWorkOrderId) ??
+    workOrders.find((w) => w.vehicleId === vehicle.id) ??
+    workOrders[0];
   const lowStockCount = inventory.filter((i) => i.quantity <= i.minStock).length;
 
   return (
     <div className="flex flex-1 flex-col gap-3 p-3 lg:p-4">
-      {/* Mechanic Bay Header Strip */}
+      <h1 className="sr-only">
+        Mechanic Workshop — {wo?.id} ({vehicle.make} {vehicle.model})
+      </h1>
+
+      {/* Mechanic Workshop Operational Bay Summary Strip */}
       <section
         aria-label="Workshop Bay Summary"
-        className="showroom-panel grid grid-cols-2 divide-y divide-[#e2e5ea] rounded-lg border-[#d9c3a3] md:grid-cols-4 md:divide-x md:divide-y-0"
+        className="forge-card grid grid-cols-2 divide-y divide-[#272b34] rounded-xl md:grid-cols-4 md:divide-x md:divide-y-0"
       >
         <div className="px-4 py-3">
-          <p className="text-xs font-semibold text-[#b45309] uppercase">Active Bay · Work Order</p>
-          <p className="mt-0.5 font-mono text-sm font-bold text-[#15181c]">
+          <p className="font-mono text-xs text-[#fbbf24]">Assigned Bay · Work Order</p>
+          <p className="mt-0.5 font-pit text-lg font-extrabold tracking-wide text-white uppercase tabular-nums">
             {wo?.id} · {wo?.status}
           </p>
-          <p className="text-xs text-[#555d69]">Tech: {wo?.assignedMechanic}</p>
+          <p className="text-xs text-[#9ca3af]">Certified Tech: {wo?.assignedMechanic}</p>
         </div>
 
         <div className="px-4 py-3">
-          <p className="text-xs font-medium text-[#555d69]">Vehicle on Lift</p>
-          <p className="mt-0.5 text-sm font-semibold text-[#15181c]">
+          <p className="font-mono text-xs text-[#9ca3af]">Vehicle on Lift</p>
+          <p className="mt-0.5 text-sm font-bold text-white">
             {vehicle.make} {vehicle.model} ({vehicle.year})
           </p>
-          <p className="font-mono text-xs text-[#3d434d]">
+          <p className="font-mono text-xs text-[#d4d4d8]">
             {vehicle.registrationNumber} · {vehicle.odometer.toLocaleString('en-IN')} km
           </p>
         </div>
 
         <div className="px-4 py-3">
-          <p className="text-xs font-medium text-[#555d69]">Customer Complaint</p>
-          <p className="mt-0.5 line-clamp-2 text-xs text-[#15181c]">{wo?.reportedProblem}</p>
+          <p className="font-mono text-xs text-[#9ca3af]">Reported Issue</p>
+          <p className="mt-0.5 line-clamp-2 text-xs text-[#e5e7eb]">{wo?.reportedProblem}</p>
         </div>
 
         <div className="px-4 py-3">
-          <p className="text-xs font-medium text-[#555d69]">Shared Twin Sync</p>
-          <p className="mt-0.5 text-xs font-semibold text-[#047857]">
-            Updates sync immediately to Customer view &amp; LocalStorage
+          <p className="font-mono text-xs text-[#9ca3af]">Shared Twin Sync</p>
+          <p className="mt-0.5 font-mono text-xs font-semibold text-[#34d399]">
+            Live sync active · 6-point QC required
           </p>
         </div>
       </section>
@@ -76,15 +83,21 @@ export function MechanicDashboard() {
           )}
         </div>
 
-        <aside className="showroom-panel flex flex-col overflow-hidden rounded-lg lg:col-span-5 xl:col-span-4">
-          <div className="grid grid-cols-3 border-b border-[#d0d5dd] bg-[#e3e6ec] p-1">
+        <aside className="forge-card flex flex-col overflow-hidden rounded-xl lg:col-span-5 xl:col-span-4">
+          <div
+            role="tablist"
+            aria-label="Mechanic Workshop panels"
+            className="grid grid-cols-3 border-b border-[#272b34] bg-[#101216] p-1"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'inspect'}
               onClick={() => setActiveTab('inspect')}
-              className={`flex items-center justify-center gap-1 rounded py-2 text-xs font-semibold tracking-wide uppercase transition-colors ${
+              className={`flex min-h-[40px] items-center justify-center gap-1 rounded-lg py-2 text-xs font-extrabold tracking-wide uppercase transition-colors ${
                 activeTab === 'inspect'
-                  ? 'bg-white text-[#b45309] shadow-xs'
-                  : 'text-[#3d434d] hover:text-[#15181c]'
+                  ? 'bg-[#f97316] text-[#111418]'
+                  : 'text-[#9ca3af] hover:text-white'
               }`}
             >
               <Wrench className="h-3.5 w-3.5" />
@@ -92,36 +105,40 @@ export function MechanicDashboard() {
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'workorder'}
               onClick={() => setActiveTab('workorder')}
-              className={`flex items-center justify-center gap-1 rounded py-2 text-xs font-semibold tracking-wide uppercase transition-colors ${
+              className={`flex min-h-[40px] items-center justify-center gap-1 rounded-lg py-2 text-xs font-extrabold tracking-wide uppercase transition-colors ${
                 activeTab === 'workorder'
-                  ? 'bg-white text-[#b45309] shadow-xs'
-                  : 'text-[#3d434d] hover:text-[#15181c]'
+                  ? 'bg-[#f97316] text-[#111418]'
+                  : 'text-[#9ca3af] hover:text-white'
               }`}
             >
               <ClipboardList className="h-3.5 w-3.5" />
-              <span>Work Order</span>
+              <span>Bay Queue</span>
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={activeTab === 'inventory'}
               onClick={() => setActiveTab('inventory')}
-              className={`flex items-center justify-center gap-1 rounded py-2 text-xs font-semibold tracking-wide uppercase transition-colors ${
+              className={`flex min-h-[40px] items-center justify-center gap-1 rounded-lg py-2 text-xs font-extrabold tracking-wide uppercase transition-colors ${
                 activeTab === 'inventory'
-                  ? 'bg-white text-[#b45309] shadow-xs'
-                  : 'text-[#3d434d] hover:text-[#15181c]'
+                  ? 'bg-[#f97316] text-[#111418]'
+                  : 'text-[#9ca3af] hover:text-white'
               }`}
             >
               <Package className="h-3.5 w-3.5" />
               <span>Parts</span>
               {lowStockCount > 0 && (
-                <span className="rounded-full bg-[#fef3c7] px-1.5 py-0.5 font-mono text-xs font-bold text-[#92400e]">
+                <span className="rounded bg-[#0b0c0e] px-1.5 py-0.5 font-mono text-xs font-bold text-[#fbbf24]">
                   {lowStockCount}
                 </span>
               )}
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 lg:max-h-[calc(100vh-235px)]">
+          <div className="flex-1 overflow-y-auto p-4 lg:max-h-[calc(100vh-195px)]">
             {activeTab === 'inspect' && (
               <div className="space-y-5">
                 <InspectionPanel />

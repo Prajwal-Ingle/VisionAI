@@ -1,0 +1,7 @@
+{
+  "asset": "public/images/xray-chassis.webp",
+  "source": "image-generator",
+  "prompt": "Dark obsidian #0b0c0e studio background, dramatic translucent white-wireframe architectural X-ray cutaway of a modern performance sedan showing glowing forged-orange brake discs, wheel hubs, engine block internals, drivetrain, and suspension struts resting on thin glowing orange calibration rings on the floor, zero text labels.",
+  "aspect": "16:9",
+  "license": "Generated 3D X-ray diagnostic cutaway"
+}

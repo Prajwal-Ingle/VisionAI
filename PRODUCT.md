@@ -8,45 +8,44 @@ web
 
 ## Users
 
-- **Vehicle Owners (Customer Mode):** Motorcycle riders (demonstrated on a 2022 Bajaj Pulsar NS200, `MH31 XX 1234`, `18,450 km`) reviewing vehicle health, inspecting worn parts in 3D, exploring exploded assemblies, approving repairs, and tracking service progress and invoices.
-- **Workshop Technicians (Mechanic Mode):** Service mechanics inspecting components in 3D, logging measurements and inspection photos, executing part replacements against live workshop inventory, updating work orders (`WO-1042`), and signing off final quality checklists.
+- **Vehicle Owners (Customer Garage):** Bike and car owners monitoring component health across their vehicles (demonstrated with a Bajaj Pulsar NS200 bike and Hyundai i20 N Line car), scheduling servicing appointments, approving repair estimates, and tracking service progress and invoices.
+- **Workshop Technicians (Mechanic Workshop):** Service mechanics reviewing scheduled customer servicing bookings, logging physical component measurements and inspection photos, replacing parts against live workshop inventory, updating work orders (`WO-1042`), and signing off final quality checklists.
 
 ## Product Purpose
 
-AutoPilot AI is a shared-state interactive 3D vehicle digital twin and workshop management demonstration platform. It lets customers and mechanics collaborate on the exact same live vehicle record—connecting 3D component diagnostics and exploded mechanical assemblies directly to work orders, repair approvals, service history, and spare-parts inventory.
+AutoPilot AI is a shared-state Virtual Garage and Virtual Workshop platform for bikes and cars. It connects vehicle owners and service mechanics around one live vehicle health and servicing record—covering component condition tracking, servicing slot booking, repair approvals, spare-parts inventory, and work-order execution.
 
 ## Positioning
 
-Unlike static service forms or disconnected 3D galleries, every interaction—from clicking a glowing 3D component hotspot or inspecting a separated brake pad in the 3D exploded disc brake assembly to replacing a part in Mechanic mode—mutates one centralized Zustand + LocalStorage model that immediately synchronizes across Customer and Mechanic views.
+Unlike static service booking forms or isolated vehicle viewers, AutoPilot AI gives customers and mechanics separate dedicated portals (`/customer` and `/mechanic`, entered from a central Virtual Garage landing page `/`) backed by one synchronized Zustand + LocalStorage model. Every inspection, repair approval, part replacement, or servicing booking updates both portals in real time.
 
 ## Operating Context
 
-- **Physical Scene:** Bright automotive showroom and service-advisor reception desk alongside well-lit workshop service bays—requiring crisp warm paper/aluminum light surfaces, high-contrast dark carbon ink, and unmistakable semantic health states (critical red, maintenance amber, healthy green, uninspected grey).
-- **Demo Mode:** No authentication or real payment processing; a persistent Customer/Mechanic role switcher in the header swaps interfaces without reloading.
+- **Virtual Garage & Workshop Focus:** Positioned as a working service garage and workshop for bikes and cars—not a vehicle sales showroom.
+- **Low-Resource Operation:** Uses on-demand 3D rendering (`frameloop="demand"`) for the street bike reference view and includes a lightweight `2D Lite` schematic mode (which also serves as automatic fallback for cars or environments without WebGL).
+- **Demo Mode:** No authentication or real payment processing; state persists locally in `autopilot-ai-demo-state-v1` with a `Reset Demo` control.
 
 ## Capabilities and Constraints
 
-- **Must Preserve 100% of Existing Functionality:**
-  - Interactive 3D Bajaj Pulsar NS200 viewer (`OrbitControls`, 6 camera presets + focus transitions, auto-orbit, 8 anchored 3D component hotspots, procedural demo geometry with optional `/models/manifest.json` GLB loader).
-  - Lazy-loaded 3D Exploded Front Disc Brake Assembly (9 separable parts, sequenced disassembly playback, separation slider, individual part inspection).
-  - Customer Dashboard (telemetry strip, component inspection panel, simulated rule-based recommendations, 6-stage `WO-1042` progress, interactive repair approvals, invoices, Recharts health bar chart, maintenance timeline, service history, compatible vehicle catalogue).
-  - Mechanic Dashboard (component inspection logger with photo upload, part replacement & stock decrement with zero-stock guard, mechanic notes, `WO-1042` task controls, labour charges, 6-point QC gate, inventory manager with low-stock alerts).
-  - LocalStorage persistence (`autopilot-ai-demo-state-v1`) and Reset Demo control.
-- **Honesty Constraints:** Uninspected (`GREY`) components must never display fabricated health percentages; procedural 3D geometry must remain clearly labelled as procedural demonstration geometry; recommendation logic stays deterministic and labelled simulated.
+- **Separate Entry Portals:** Landing page (`/`) with dedicated entries for **Customer Garage** (`/customer`) and **Mechanic Workshop** (`/mechanic`), plus a **Home** navigation path back to `/`.
+- **Bikes & Cars Support:** Active vehicle switcher (`Bike` / `Car`) supporting component health monitoring across both vehicle types, with 3D street bike reference + exploded front disc brake assembly on bike mode and 2D health schematic on car/`2D Lite` mode.
+- **Servicing Scheduler:** Customers schedule bike or car servicing slots (package, date, time slot, symptom notes) that appear immediately in the Mechanic Workshop **Scheduled Servicing Queue** (`Scheduled`, `Confirmed`, `In Bay`, `Completed`).
+- **Workshop Execution & Persistence:** Customer repair approvals, invoices, maintenance timeline, mechanic inspection logger with photo upload, part replacement with stock decrement and zero-stock guard, `WO-1042` 6-stage tracking, and 6-point QC gate.
+- **Honesty Constraints:** Uninspected (`GREY`) components must never display fabricated health percentages (`N/I` until inspected); rule-based recommendations remain clearly labelled simulated.
 
 ## Brand Commitments
 
 - **Product Name:** AutoPilot AI
-- **Visual Direction Pinned by User:** Bright showroom & service-advisor light theme (crisp warm paper/aluminum surfaces with high-contrast dark ink); eliminate AI-like dark-mode neon/cyan glow aesthetics.
+- **Workspace Identity:** Virtual Garage & Workshop (not a dealership showroom).
 
 ## Evidence on Hand
 
-- Working React 19 + Vite + TypeScript + Tailwind CSS v4 + Three.js (`@react-three/fiber` / `@react-three/drei`) + GSAP + Zustand + Recharts + Lucide React application in `src/`.
-- Procedural 3D Bajaj Pulsar NS200 (`PulsarNS200Model.tsx`) and 9-part Front Disc Brake Assembly (`BrakeAssembly.tsx`).
+- React 19 + Vite + TypeScript + Tailwind CSS v4 + Three.js (`@react-three/fiber` / `@react-three/drei`) + Zustand + Recharts + Lucide React application in `src/`.
+- Compressed CC BY 4.0 street bike GLB (`public/models/motorcycles/naked-street-bike.glb`) and editorial hero visual (`public/images/hero-showroom.webp`).
 
 ## Product Principles
 
-1. **One Shared Truth:** Customer and Mechanic views always read and mutate the same vehicle, work order, service history, and inventory store.
-2. **The 3D Twin Leads:** The interactive 3D motorcycle and exploded mechanical assembly remain the visual centerpiece.
-3. **Diagnostic Honesty:** Distinguish mechanic-verified measurements, manufacturer schedules, model estimates, and uninspected items (`N/A`) clearly.
-4. **Showroom Precision:** Calm, daylight-legible surfaces and clear typographic hierarchy over dark-mode decorative glow.
+1. **One Shared Workshop Record:** Customer Garage and Mechanic Workshop always read and mutate the same vehicle health, servicing bookings, work orders, and inventory store.
+2. **Garage Utility First:** Health visibility and servicing scheduling lead the experience across both bikes and cars.
+3. **Diagnostic Honesty:** Clearly distinguish mechanic-verified measurements, manufacturer schedules, model estimates, and uninspected (`N/I`) components.
+4. **Fast & Lightweight:** Keep initial landing load minimal and 3D rendering on-demand with a first-class 2D schematic option.

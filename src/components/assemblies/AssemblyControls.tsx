@@ -31,13 +31,13 @@ export function AssemblyControls({
   const pct = Math.round(explodeProgress * 100);
 
   return (
-    <div className="pointer-events-auto flex flex-col gap-2.5 rounded bg-white/95 p-3 backdrop-blur-sm">
+    <div className="pointer-events-auto flex flex-col gap-2.5 rounded-xl border border-[#272b34] bg-[#0b0c0e]/92 p-3 text-white">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onTogglePlay}
-            className="flex items-center gap-1.5 rounded border border-[#1e40af] bg-[#1d4ed8] px-3 py-1.5 text-xs font-semibold tracking-wide text-white uppercase transition hover:bg-[#1e40af]"
+            className="flex items-center gap-1.5 rounded-full bg-[#f97316] px-3.5 py-1.5 text-xs font-extrabold tracking-wide text-[#111418] uppercase transition hover:bg-[#ea580c]"
           >
             {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
             <span>{isPlaying ? 'Pause' : explodeProgress >= 0.99 ? 'Replay' : 'Play Explode'}</span>
@@ -46,10 +46,10 @@ export function AssemblyControls({
           <button
             type="button"
             onClick={onRestore}
-            className="flex items-center gap-1.5 rounded border border-[#b8b3a6] bg-[#f7f6f2] px-3 py-1.5 text-xs font-medium text-[#15181c] transition hover:border-[#15181c]"
+            className="flex items-center gap-1.5 rounded-full border border-[#272b34] bg-[#15171c] px-3 py-1.5 text-xs font-bold text-[#d4d4d8] transition hover:border-[#f97316] hover:text-white"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Restore Assembly</span>
+            <span>Restore</span>
           </button>
         </div>
 
@@ -57,17 +57,17 @@ export function AssemblyControls({
           <button
             type="button"
             onClick={onToggleLabels}
-            className={`flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-medium transition ${
+            className={`flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition ${
               showLabels
-                ? 'border-[#1d4ed8] bg-[#eff4ff] text-[#1e3a8a]'
-                : 'border-[#b8b3a6] bg-white text-[#555d69]'
+                ? 'border-[#f97316] bg-[#f97316]/15 text-[#fb923c]'
+                : 'border-[#272b34] bg-[#15171c] text-[#d4d4d8]'
             }`}
           >
             <Tag className="h-3.5 w-3.5" />
-            <span>Part Labels</span>
+            <span>Labels</span>
           </button>
 
-          <span className="font-mono text-xs font-semibold text-[#15181c] tabular-nums">
+          <span className="font-mono text-xs font-bold text-[#fbbf24] tabular-nums">
             Separation: {pct}%
           </span>
         </div>
@@ -82,17 +82,17 @@ export function AssemblyControls({
           value={pct}
           aria-label="Exploded-view separation progress"
           onChange={(e) => onChangeProgress(Number(e.target.value) / 100)}
-          className="h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-[#d6d2c7] accent-[#1d4ed8]"
+          className="h-1.5 w-full cursor-pointer appearance-none rounded bg-[#272b34] accent-[#f97316]"
         />
-        <div className="flex flex-wrap justify-between gap-1 text-xs text-[#555d69]">
+        <div className="flex flex-wrap justify-between gap-1 text-xs text-[#9ca3af]">
           {SEQUENCE_STEPS.map((st) => (
             <button
               key={st.label}
               type="button"
               onClick={() => onChangeProgress(st.at)}
-              className={`rounded px-1.5 py-0.5 transition hover:text-[#15181c] ${
+              className={`rounded px-1.5 py-0.5 transition hover:text-white ${
                 Math.abs(explodeProgress - st.at) < 0.08
-                  ? 'bg-[#eff4ff] font-semibold text-[#1d4ed8]'
+                  ? 'bg-[#f97316]/20 font-bold text-[#fb923c]'
                   : ''
               }`}
             >
